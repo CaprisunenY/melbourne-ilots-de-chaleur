@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="carte.css">
   <script defer src="melbourne-data.js"></script>
   <script defer src="melbourne-synthese.js"></script>
-  <script defer src="carte.js"></script>
+  <script defer src="carte.js?v=2"></script>
 </head>
 <body>
   <header>
@@ -46,7 +46,7 @@
       </details>
     </aside>
     <section id="map" aria-label="Carte interactive du Grand Melbourne">
-      <canvas id="canvas" tabindex="0" aria-label="Carte accessible avec les flèches, plus et moins"></canvas>
+      <canvas id="canvas" tabindex="0" aria-label="Carte. Flèches pour se déplacer, plus et moins pour zoomer, Entrée pour interroger le centre"></canvas>
       <div class="zoom" aria-label="Zoom">
         <button id="plus" aria-label="Agrandir">+</button>
         <button id="minus" aria-label="Réduire">−</button>
@@ -59,3 +59,4 @@
   <footer>GALY Celyan · Master 1 GMS, Aix-Marseille Université · Contains modified Copernicus Sentinel data (2025) · <a href="sources.html">Sources et crédits cartographiques</a></footer>
 </body>
 </html>
+
