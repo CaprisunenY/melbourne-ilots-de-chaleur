@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Carte interactive des températures de surface, des points chauds et des parcs du Grand Melbourne en janvier et février 2025, par GALY Celyan.">
+  <title>Îlots de chaleur de surface du Grand Melbourne</title>
+  <link rel="stylesheet" href="carte.css">
+  <script defer src="melbourne-data.js"></script>
+  <script defer src="melbourne-synthese.js"></script>
+  <script defer src="carte.js"></script>
+</head>
+<body>
+  <header>
+    <p class="kicker">MASTER 1 · GÉOMATIQUE ET MODÉLISATION SPATIALE</p>
+    <h1>Îlots de chaleur de surface du Grand Melbourne</h1>
+    <p>4 janvier et 21 février 2025 · Landsat 9 · GALY Celyan</p>
+  </header>
+  <main>
+    <aside aria-label="Configuration de la carte">
+      <label class="title" for="layer">Couche affichée</label>
+      <select id="layer"></select>
+      <div id="legend" aria-label="Légende"></div>
+      <label class="title" for="opacity">Opacité <output id="percent" for="opacity">84 %</output></label>
+      <input type="range" min="0" max="100" value="84" id="opacity">
+      <div class="toggles">
+        <label><input type="checkbox" id="satellite" checked> Fond satellite du 4 janvier</label>
+        <label><input type="checkbox" id="parks"> Limites des parcs étudiés</label>
+        <label><input type="checkbox" id="transects"> Transects</label>
+        <label><input type="checkbox" id="scenes"> Emprises utiles des scènes Landsat</label>
+        <div id="scene-key" class="note" hidden><span class="swatch scene-jan"></span>4 jan. <span class="swatch scene-fev"></span>21 fév.</div>
+      </div>
+      <label class="title" for="view">Secteur</label>
+      <select id="view">
+        <option value="metro">Grand Melbourne</option>
+        <option value="west">West Footscray et Tottenham</option>
+        <option value="centre">CBD et Royal Botanic Gardens</option>
+        <option value="outer">Frange périurbaine ouest</option>
+      </select>
+      <div id="result" aria-live="polite"></div>
+      <p id="support" class="note"></p>
+      <details>
+        <summary>Méthode et résultats</summary>
+        <div id="method" class="note"></div>
+        <p class="note"><a href="sources.html">Sources, données et crédits</a></p>
+      </details>
+    </aside>
+    <section id="map" aria-label="Carte interactive du Grand Melbourne">
+      <canvas id="canvas" tabindex="0" aria-label="Carte accessible avec les flèches, plus et moins"></canvas>
+      <div class="zoom" aria-label="Zoom">
+        <button id="plus" aria-label="Agrandir">+</button>
+        <button id="minus" aria-label="Réduire">−</button>
+      </div>
+      <div class="north" title="Nord">▲ N</div>
+      <div id="scale"></div>
+      <p id="map-message" role="status" hidden></p>
+    </section>
+  </main>
+  <footer>GALY Celyan · Master 1 GMS, Aix-Marseille Université · Contains modified Copernicus Sentinel data (2025) · <a href="sources.html">Sources et crédits cartographiques</a></footer>
+</body>
+</html>
