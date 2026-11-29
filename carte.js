@@ -303,13 +303,25 @@ function fit() {
 
 function resize() {
   const dpr = window.devicePixelRatio || 1;
-  state.w = canvas.clientWidth;
-  state.h = canvas.clientHeight;
-  if (!state.w || !state.h) return;
-  canvas.width = Math.round(state.w * dpr);
-  canvas.height = Math.round(state.h * dpr);
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  if (!width || !height) return;
+  const pixelWidth = Math.round(width * dpr);
+  const pixelHeight = Math.round(height * dpr);
+  if (state.w === width && state.h === height && canvas.width === pixelWidth && canvas.height === pixelHeight) return;
+  state.w = width;
+  state.h = height;
+  canvas.width = pixelWidth;
+  canvas.height = pixelHeight;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  fit();
+  if (!state.scale) {
+    fit();
+    return;
+  }
+  const [west, south, east, north] = data.extent;
+  state.floor = Math.min(width / (east - west), height / (north - south)) * 0.56;
+  state.scale = Math.max(state.floor, state.scale);
+  draw();
 }
 
 function zoom(px, py, factor) {
@@ -442,3 +454,4 @@ canvas.addEventListener('keydown', event => {
   event.preventDefault();
 });
 legend();
+
