@@ -8,11 +8,20 @@ const ctx = canvas.getContext('2d');
 const layer = element('layer');
 const newLayers = [
   {key:'points_chauds', label:'Points chauds communs · 500 m'},
+  {key:'points_chauds_sensibilite', label:'Robustesse des points chauds · P85, P90, P95', vector:true},
   {key:'parcs_contrastes', label:'Contraste des parcs et de leurs abords', vector:true},
   {key:'couverture_sa2', label:'Couverture commune par secteur SA2', vector:true},
 ].map(item => ({...item, classes:synthesis.styles[item.key]}));
 const options = new Map([...newLayers, ...synthesis.masks, ...data.masks].map(item => [item.key, item]));
-const state = { x: 0, y: 0, scale: 0, w: 0, h: 0, floor: 0, selection: null, polygon: null };
+const comparisons = {
+  lst: {keys:['lst_jan', 'lst_fev'], label:'LST'},
+  ndvi: {keys:['ndvi_jan', 'ndvi_fev'], label:'NDVI'},
+  local: {keys:['local_jan', 'local_fev'], label:'écart rural local'},
+};
+const state = {
+  x: 0, y: 0, scale: 0, w: 0, h: 0, floor: 0, selection: null, polygon: null,
+  compare: '', swipe: 50, pendingCamera: null,
+};
 const grid = new Map();
 const cache = new Map();
 const radius = 6378137;
@@ -21,9 +30,15 @@ const fmt = (value, digits = 1) => value == null ? '—' : value.toLocaleString(
 });
 const bin = (x, y) => `${x},${y}`;
 const polygon = coordinates => ({type:'Polygon', coordinates});
+const activePair = () => comparisons[state.compare] || null;
 const hotRows = synthesis.cells.map(([coordinates, ...values]) => [polygon(coordinates), values]);
+const sensitivityRows = synthesis.cells.map(row => [polygon(row[0]), {
+  id: row[1], robustesse: row[12], coverage: row[3], pixels: row[4],
+  jan: row[5], fev: row[6], occupation: row[11],
+}]);
 const featureLayers = {
-  points_chauds: hotRows, parcs_contrastes: synthesis.parks, couverture_sa2: synthesis.sectors
+  points_chauds: hotRows, points_chauds_sensibilite: sensitivityRows,
+  parcs_contrastes: synthesis.parks, couverture_sa2: synthesis.sectors
 };
 const featureGrids = new Map();
 const featureStep = 3000;
@@ -53,6 +68,7 @@ element('support').textContent = `${fmt(q90.chaudes_deux, 0)} mailles chaudes au
 const method = element('method');
 for (const copy of [
   `Points chauds. Les seuils P90 des mailles urbaines comparables sont de ${fmt(q90.seuil_jan_c)} °C en janvier et ${fmt(q90.seuil_fev_c)} °C en février. Le nombre de mailles chaudes aux deux dates varie avec le seuil, de ${fmt(percentiles[0].chaudes_deux, 0)} au P85 à ${fmt(percentiles[2].chaudes_deux, 0)} au P95.`,
+  `Robustesse. Les classes exclusives du classement P85/P90/P95 comptent ${fmt(percentiles[2].chaudes_deux, 0)} mailles au P95, ${fmt(percentiles[1].chaudes_deux - percentiles[2].chaudes_deux, 0)} au P90 seulement et ${fmt(percentiles[0].chaudes_deux - percentiles[1].chaudes_deux, 0)} au P85 seulement. La couche reprend le résultat vectoriel produit dans QGIS.`,
   `Couverture. Melbourne–West présente ${fmt(sa4.find(row => row.sa4 === 'Melbourne - West').commun_pct)} % de couverture terrestre commune.`,
   `Parcs. ${fmt(parks.n_valides, 0)} sites permettent de comparer le parc à une couronne urbaine de 100 à 300 m. ${fmt(parks.n_plus_frais, 0)} sont au moins 0,5 °C plus frais aux deux passages.`,
   `Référence rurale. Le calcul local compare des classes d’altitude et de distance à la côte comparables. En février, le contraste urbain moyen est de +${fmt(rural.scenarios[1].ecart_fev_c, 2)} °C avec les cultures et de +${fmt(rural.scenarios[2].ecart_fev_c, 2)} °C avec les milieux semi-naturels.`,
@@ -73,6 +89,8 @@ function image(key, suffix) {
       message.textContent = 'La couche ne s’est pas chargée. Actualisez la page pour réessayer.';
       message.hidden = false;
     };
+    // Images are created only when their layer is first shown or compared.
+    im.decoding = 'async';
     im.src = `${key}.${suffix}`;
     cache.set(key, im);
   }
@@ -105,9 +123,15 @@ function sectorClass(coverage) {
   return coverage < 80 ? 3 : 4;
 }
 
+function categoryFor(key, attributes) {
+  if (key === 'points_chauds' || key === 'parcs_contrastes') return attributes.classe;
+  if (key === 'points_chauds_sensibilite') return attributes.robustesse;
+  return sectorClass(attributes.commun_pct);
+}
+
 function fillVector(key) {
   for (const [geometry, attributes] of featureLayers[key]) {
-    const category = key === 'parcs_contrastes' ? attributes.classe : sectorClass(attributes.commun_pct);
+    const category = categoryFor(key, attributes);
     path(geometry);
     ctx.fillStyle = synthesis.styles[key][category][0];
     ctx.fill('evenodd');
@@ -159,6 +183,17 @@ function featureAt(key, x, y) {
   }
 }
 
+function drawRaster(key, x, y, dw, dh) {
+  const current = options.get(key);
+  if (!current) return;
+  ctx.globalAlpha = +element('opacity').value / 100;
+  const over = image(key, 'png');
+  ctx.imageSmoothingEnabled = !current.classes && key !== 'validite';
+  if (over) ctx.drawImage(over, x, y, dw, dh);
+  ctx.imageSmoothingEnabled = true;
+  ctx.globalAlpha = 1;
+}
+
 function draw() {
   if (!state.scale) return;
   const [w, s, e, n] = data.extent;
@@ -172,17 +207,34 @@ function draw() {
     const sat = image('satellite', 'jpg');
     if (sat) ctx.drawImage(sat, x, y, dw, dh);
   }
-  const current = options.get(layer.value);
-  if (current) {
-    ctx.globalAlpha = +element('opacity').value / 100;
-    if (current.vector) fillVector(layer.value);
-    else {
-      const over = image(layer.value, 'png');
-      ctx.imageSmoothingEnabled = !current.classes && layer.value !== 'validite';
-      if (over) ctx.drawImage(over, x, y, dw, dh);
-      ctx.imageSmoothingEnabled = true;
+  const pair = activePair();
+  if (pair) {
+    const split = state.w * state.swipe / 100;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, split, state.h);
+    ctx.clip();
+    drawRaster(pair.keys[0], x, y, dw, dh);
+    ctx.restore();
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(split, 0, state.w - split, state.h);
+    ctx.clip();
+    drawRaster(pair.keys[1], x, y, dw, dh);
+    ctx.restore();
+  } else {
+    const current = options.get(layer.value);
+    if (current) {
+      ctx.globalAlpha = +element('opacity').value / 100;
+      if (current.vector) fillVector(layer.value);
+      else {
+        const over = image(layer.value, 'png');
+        ctx.imageSmoothingEnabled = !current.classes && layer.value !== 'validite';
+        if (over) ctx.drawImage(over, x, y, dw, dh);
+        ctx.imageSmoothingEnabled = true;
+      }
+      ctx.globalAlpha = 1;
     }
-    ctx.globalAlpha = 1;
   }
   path(data.boundary);
   ctx.lineWidth = 1;
@@ -227,6 +279,25 @@ function draw() {
       ctx.stroke();
     }
   }
+  if (pair) {
+    const split = state.w * state.swipe / 100;
+    ctx.beginPath();
+    ctx.moveTo(split, 0);
+    ctx.lineTo(split, state.h);
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#ffffffe6';
+    ctx.stroke();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#173344';
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(split, state.h - 30, 9, 0, 2 * Math.PI);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#173344';
+    ctx.stroke();
+  }
   if (state.selection) {
     const [sx, sy] = screen(...state.selection);
     ctx.beginPath();
@@ -246,7 +317,8 @@ function draw() {
 }
 
 function legend() {
-  const item = options.get(layer.value);
+  const pair = activePair();
+  const item = options.get(pair ? pair.keys[0] : layer.value);
   const out = element('legend');
   if (!item) {
     out.textContent = 'Sentinel-2B et Landsat 9 · couleurs naturelles';
@@ -264,6 +336,9 @@ function legend() {
     const names = ['Aucune date', '4 janvier seul', '21 février seul', 'Deux dates'];
     out.innerHTML = `<div class="legend-keys">${names.map((name, i) => `<span><b class="swatch" style="background:${item.colors[i]}"></b>${name}</span>`).join('')}</div>`;
   }
+  if (pair) {
+    out.innerHTML += `<div class="legend-note"><b>Rideau ${pair.label}.</b> À gauche le 4 janvier 2025, à droite le 21 février 2025. Une seule échelle de couleurs pour les deux dates.</div>`;
+  }
   resetSelection();
   element('map-message').hidden = true;
   draw();
@@ -276,6 +351,7 @@ function project(lon, lat) {
 function resetSelection() {
   const prompts = {
     points_chauds:'Cliquez sur une maille urbaine pour afficher son classement et ses températures.',
+    points_chauds_sensibilite:'Cliquez sur une maille pour lire sa classe de robustesse P85/P90/P95 et les LST des deux dates.',
     parcs_contrastes:'Cliquez sur un parc pour le comparer à ses abords entre 100 et 300 m.',
     couverture_sa2:'Cliquez sur un secteur pour consulter le diagnostic de couverture.',
   };
@@ -283,6 +359,34 @@ function resetSelection() {
   state.polygon = null;
   element('result').textContent = prompts[layer.value] ||
     'Cliquez sur une maille de 500 m pour comparer les deux dates.';
+}
+
+function syncCompareUI() {
+  const pair = activePair();
+  element('compare').value = state.compare;
+  element('compare-controls').hidden = !pair;
+  element('swipe-left-label').hidden = !pair;
+  element('swipe-right-label').hidden = !pair;
+  element('swipe').value = state.swipe;
+  element('swipe-value').value = `${Math.round(state.swipe)} %`;
+  element('swipe').setAttribute('aria-valuetext', `${Math.round(state.swipe)} %`);
+  if (pair) layer.value = pair.keys[0];
+}
+
+function setCompare(value) {
+  state.compare = comparisons[value] ? value : '';
+  syncCompareUI();
+  legend();
+}
+
+function applyPendingCamera() {
+  if (!state.pendingCamera) return;
+  const camera = state.pendingCamera;
+  state.pendingCamera = null;
+  state.x = camera.x;
+  state.y = camera.y;
+  state.scale = Math.min(Math.max(camera.scale, state.floor || 0), .45);
+  draw();
 }
 
 function fit() {
@@ -308,7 +412,10 @@ function resize() {
   if (!width || !height) return;
   const pixelWidth = Math.round(width * dpr);
   const pixelHeight = Math.round(height * dpr);
-  if (state.w === width && state.h === height && canvas.width === pixelWidth && canvas.height === pixelHeight) return;
+  if (state.w === width && state.h === height && canvas.width === pixelWidth && canvas.height === pixelHeight) {
+    applyPendingCamera();
+    return;
+  }
   state.w = width;
   state.h = height;
   canvas.width = pixelWidth;
@@ -316,11 +423,16 @@ function resize() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (!state.scale) {
     fit();
+    applyPendingCamera();
     return;
   }
   const [west, south, east, north] = data.extent;
   state.floor = Math.min(width / (east - west), height / (north - south)) * 0.56;
   state.scale = Math.max(state.floor, state.scale);
+  if (state.pendingCamera) {
+    applyPendingCamera();
+    return;
+  }
   draw();
 }
 
@@ -361,6 +473,11 @@ function describeFeature(key, values) {
     const rows = category === 5 ? [] : [
       ['LST (°C)', jan, fev, 1], ['NDVI', ndviJan, ndviFev, 2], ['Écart rural local (°C)', localJan, localFev, 1]];
     addDetail(`Maille ${id}`, `${status}. ${fmt(pixels, 0)} pixels communs (${fmt(coverage)} %). ${occupation}.`, rows);
+  } else if (key === 'points_chauds_sensibilite') {
+    const p = values;
+    const status = synthesis.styles[key][p.robustesse][1];
+    const rows = p.robustesse === 5 ? [] : [['LST (°C)', p.jan, p.fev, 1]];
+    addDetail(`Maille ${p.id}`, `${status}. ${fmt(p.pixels, 0)} pixels communs (${fmt(p.coverage)} %). ${p.occupation}.`, rows);
   } else if (key === 'parcs_contrastes') {
     const p = values;
     const status = synthesis.styles[key][p.classe][1];
@@ -410,8 +527,83 @@ function identify(px, py) {
   draw();
 }
 
+function buildShareURL() {
+  const params = new URLSearchParams();
+  params.set('layer', layer.value);
+  params.set('compare', state.compare || '');
+  params.set('swipe', String(Math.round(state.swipe)));
+  params.set('x', state.x.toFixed(2));
+  params.set('y', state.y.toFixed(2));
+  params.set('z', state.scale.toFixed(6));
+  params.set('sat', element('satellite').checked ? '1' : '0');
+  params.set('parks', element('parks').checked ? '1' : '0');
+  params.set('transects', element('transects').checked ? '1' : '0');
+  params.set('scenes', element('scenes').checked ? '1' : '0');
+  params.set('opacity', element('opacity').value);
+  params.set('view', element('view').value);
+  return `${location.href.split('#')[0]}#${params.toString()}`;
+}
+
+async function shareView() {
+  const url = buildShareURL();
+  history.replaceState(null, '', url);
+  const field = element('share-url');
+  const status = element('share-status');
+  field.value = url;
+  field.hidden = false;
+  try {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('clipboard');
+    await navigator.clipboard.writeText(url);
+    status.textContent = 'Lien copié. Il restaure la couche, le rideau, la position, le zoom et les réglages.';
+  } catch {
+    status.textContent = 'Lien de partage prêt : copiez-le ci-dessous.';
+    field.focus();
+    field.select();
+  }
+}
+
+function restoreFromURL() {
+  const raw = location.hash.replace(/^#/, '');
+  if (!raw) return;
+  const params = new URLSearchParams(raw);
+  if (!params.has('layer') && !params.has('compare')) return;
+  const flag = (name, fallback) => params.has(name) ? params.get(name) === '1' : fallback;
+  element('satellite').checked = flag('sat', true);
+  element('parks').checked = flag('parks', false);
+  element('transects').checked = flag('transects', false);
+  element('scenes').checked = flag('scenes', false);
+  element('scene-key').hidden = !element('scenes').checked;
+  const opacity = Number(params.get('opacity'));
+  if (Number.isFinite(opacity) && opacity >= 0 && opacity <= 100) {
+    element('opacity').value = String(opacity);
+    element('percent').value = `${opacity} %`;
+  }
+  const view = params.get('view');
+  if (view && [...element('view').options].some(option => option.value === view)) element('view').value = view;
+  const compare = params.get('compare') || '';
+  state.compare = comparisons[compare] ? compare : '';
+  const swipe = Number(params.get('swipe'));
+  state.swipe = Number.isFinite(swipe) ? Math.max(0, Math.min(100, swipe)) : 50;
+  if (state.compare) layer.value = comparisons[state.compare].keys[0];
+  else {
+    const requested = params.get('layer');
+    if (requested === 'satellite' || options.has(requested)) layer.value = requested;
+  }
+  const camera = {
+    x: Number(params.get('x')), y: Number(params.get('y')), scale: Number(params.get('z')),
+  };
+  if ([camera.x, camera.y, camera.scale].every(Number.isFinite)) state.pendingCamera = camera;
+  syncCompareUI();
+}
+
 new ResizeObserver(resize).observe(element('map'));
-layer.addEventListener('change', legend);
+layer.addEventListener('change', () => {
+  if (state.compare) {
+    state.compare = '';
+    syncCompareUI();
+  }
+  legend();
+});
 element('view').addEventListener('change', fit);
 for (const id of ['satellite','parks','transects']) element(id).addEventListener('change',draw);
 element('scenes').addEventListener('change', event => {
@@ -419,16 +611,38 @@ element('scenes').addEventListener('change', event => {
   draw();
 });
 element('opacity').addEventListener('input', event => { element('percent').value = `${event.target.value} %`; draw(); });
+element('compare').addEventListener('change', event => setCompare(event.target.value));
+element('swipe').addEventListener('input', event => {
+  state.swipe = +event.target.value;
+  element('swipe-value').value = `${state.swipe} %`;
+  element('swipe').setAttribute('aria-valuetext', `${state.swipe} %`);
+  draw();
+});
+element('share').addEventListener('click', shareView);
 element('plus').addEventListener('click', () => zoom(state.w / 2, state.h / 2, 1.45));
 element('minus').addEventListener('click', () => zoom(state.w / 2, state.h / 2, 1 / 1.45));
 canvas.addEventListener('wheel', event => { event.preventDefault(); zoom(event.offsetX,event.offsetY, Math.exp(-event.deltaY / 430)); }, { passive:false });
 let drag;
 canvas.addEventListener('pointerdown', event => {
   canvas.setPointerCapture(event.pointerId);
-  drag = { id:event.pointerId, x:event.clientX, y:event.clientY, moved:false };
+  const split = state.w * state.swipe / 100;
+  if (activePair() && Math.abs(event.offsetX - split) <= 14) {
+    drag = { id:event.pointerId, type:'swipe', moved:false };
+  } else {
+    drag = { id:event.pointerId, type:'pan', x:event.clientX, y:event.clientY, moved:false };
+  }
 });
 canvas.addEventListener('pointermove', event => {
   if (!drag || event.pointerId !== drag.id) return;
+  if (drag.type === 'swipe') {
+    state.swipe = Math.max(0, Math.min(100, event.offsetX / state.w * 100));
+    element('swipe').value = state.swipe;
+    element('swipe-value').value = `${Math.round(state.swipe)} %`;
+    element('swipe').setAttribute('aria-valuetext', `${Math.round(state.swipe)} %`);
+    drag.moved = true;
+    draw();
+    return;
+  }
   const dx = event.clientX - drag.x;
   const dy = event.clientY - drag.y;
   if (!drag.moved && Math.hypot(dx,dy) < 3) return;
@@ -440,7 +654,7 @@ canvas.addEventListener('pointermove', event => {
   draw();
 });
 canvas.addEventListener('pointerup', event => {
-  if (drag && !drag.moved) identify(event.offsetX,event.offsetY);
+  if (drag && !drag.moved && drag.type === 'pan') identify(event.offsetX,event.offsetY);
   drag = null;
 });
 canvas.addEventListener('pointercancel', () => { drag = null; });
@@ -453,5 +667,7 @@ canvas.addEventListener('keydown', event => {
   else return;
   event.preventDefault();
 });
+restoreFromURL();
+syncCompareUI();
 legend();
-
+resize();

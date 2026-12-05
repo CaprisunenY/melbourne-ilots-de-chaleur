@@ -8,7 +8,8 @@
   <link rel="stylesheet" href="carte.css">
   <script defer src="melbourne-data.js"></script>
   <script defer src="melbourne-synthese.js"></script>
-  <script defer src="carte.js?v=2"></script>
+  <script defer src="hotspot-sensitivity.js?v=3"></script>
+  <script defer src="carte.js?v=3"></script>
 </head>
 <body>
   <header>
@@ -21,6 +22,20 @@
       <label class="title" for="layer">Couche affichée</label>
       <select id="layer"></select>
       <div id="legend" aria-label="Légende"></div>
+      <div class="compare-box">
+        <label class="title" for="compare">Comparer deux dates</label>
+        <select id="compare">
+          <option value="">Aucune comparaison</option>
+          <option value="lst">LST · 4 janvier / 21 février</option>
+          <option value="ndvi">NDVI · 4 janvier / 21 février</option>
+          <option value="local">Écart rural local · 4 janvier / 21 février</option>
+        </select>
+        <div id="compare-controls" class="compare-controls" hidden>
+          <label for="swipe">Rideau de comparaison <output id="swipe-value" for="swipe">50 %</output></label>
+          <input type="range" id="swipe" min="0" max="100" value="50" step="1" aria-label="Position du rideau de comparaison entre le 4 janvier et le 21 février 2025">
+          <p class="note">Glissez le rideau sur la carte ou utilisez les flèches du clavier pour révéler l’autre date.</p>
+        </div>
+      </div>
       <label class="title" for="opacity">Opacité <output id="percent" for="opacity">84 %</output></label>
       <input type="range" min="0" max="100" value="84" id="opacity">
       <div class="toggles">
@@ -38,6 +53,11 @@
         <option value="outer">Frange périurbaine ouest</option>
       </select>
       <div id="result" aria-live="polite"></div>
+      <div class="share-box">
+        <button type="button" id="share">Partager la vue</button>
+        <output id="share-status" class="note" aria-live="polite"></output>
+        <input id="share-url" class="share-url" type="text" readonly hidden aria-label="Lien de partage de la carte">
+      </div>
       <p id="support" class="note"></p>
       <details>
         <summary>Méthode et résultats</summary>
@@ -47,6 +67,8 @@
     </aside>
     <section id="map" aria-label="Carte interactive du Grand Melbourne">
       <canvas id="canvas" tabindex="0" aria-label="Carte. Flèches pour se déplacer, plus et moins pour zoomer, Entrée pour interroger le centre"></canvas>
+      <p id="swipe-left-label" class="swipe-tag left" hidden>◀ 4 janvier 2025</p>
+      <p id="swipe-right-label" class="swipe-tag right" hidden>21 février 2025 ▶</p>
       <div class="zoom" aria-label="Zoom">
         <button id="plus" aria-label="Agrandir">+</button>
         <button id="minus" aria-label="Réduire">−</button>
@@ -59,4 +81,3 @@
   <footer>GALY Celyan · Master 1 GMS, Aix-Marseille Université · Contains modified Copernicus Sentinel data (2025) · <a href="sources.html">Sources et crédits cartographiques</a></footer>
 </body>
 </html>
-
