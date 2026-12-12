@@ -1,83 +1,127 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en-AU">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Carte interactive des températures de surface, des points chauds et des parcs du Grand Melbourne en janvier et février 2025, par GALY Celyan.">
-  <title>Îlots de chaleur de surface du Grand Melbourne</title>
-  <link rel="stylesheet" href="carte.css">
-  <script defer src="melbourne-data.js"></script>
-  <script defer src="melbourne-synthese.js"></script>
-  <script defer src="hotspot-sensitivity.js?v=3"></script>
-  <script defer src="carte.js?v=3"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greater Melbourne · Urban Climate Atlas — Celyan Galy</title>
+<meta name="description" content="Compare Landsat 9 land surface temperatures across Greater Melbourne on 4 January and 21 February 2025. Explore parks, vegetation and data coverage.">
+<link rel="stylesheet" href="carte.css?v=en1">
+<link rel="preload" href="lst_jan.png" as="image"><link rel="preload" href="lst_fev.png" as="image"><link rel="preload" href="validite.png" as="image">
+<script defer src="melbourne-data.js"></script>
+<script defer src="melbourne-synthese.js"></script>
+<script defer src="hotspot-sensitivity.js"></script>
+<script defer src="carte.js?v=en1"></script>
 </head>
 <body>
-  <header>
-    <p class="kicker">MASTER 1 · GÉOMATIQUE ET MODÉLISATION SPATIALE</p>
-    <h1>Îlots de chaleur de surface du Grand Melbourne</h1>
-    <p>4 janvier et 21 février 2025 · Landsat 9 · GALY Celyan</p>
-  </header>
-  <main>
-    <aside aria-label="Configuration de la carte">
-      <label class="title" for="layer">Couche affichée</label>
-      <select id="layer"></select>
-      <div id="legend" aria-label="Légende"></div>
-      <div class="compare-box">
-        <label class="title" for="compare">Comparer deux dates</label>
-        <select id="compare">
-          <option value="">Aucune comparaison</option>
-          <option value="lst">LST · 4 janvier / 21 février</option>
-          <option value="ndvi">NDVI · 4 janvier / 21 février</option>
-          <option value="local">Écart rural local · 4 janvier / 21 février</option>
-        </select>
-        <div id="compare-controls" class="compare-controls" hidden>
-          <label for="swipe">Rideau de comparaison <output id="swipe-value" for="swipe">50 %</output></label>
-          <input type="range" id="swipe" min="0" max="100" value="50" step="1" aria-label="Position du rideau de comparaison entre le 4 janvier et le 21 février 2025">
-          <p class="note">Glissez le rideau sur la carte ou utilisez les flèches du clavier pour révéler l’autre date.</p>
-        </div>
-      </div>
-      <label class="title" for="opacity">Opacité <output id="percent" for="opacity">84 %</output></label>
-      <input type="range" min="0" max="100" value="84" id="opacity">
-      <div class="toggles">
-        <label><input type="checkbox" id="satellite" checked> Fond satellite du 4 janvier</label>
-        <label><input type="checkbox" id="parks"> Limites des parcs étudiés</label>
-        <label><input type="checkbox" id="transects"> Transects</label>
-        <label><input type="checkbox" id="scenes"> Emprises utiles des scènes Landsat</label>
-        <div id="scene-key" class="note" hidden><span class="swatch scene-jan"></span>4 jan. <span class="swatch scene-fev"></span>21 fév.</div>
-      </div>
-      <label class="title" for="view">Secteur</label>
-      <select id="view">
-        <option value="metro">Grand Melbourne</option>
-        <option value="west">West Footscray et Tottenham</option>
-        <option value="centre">CBD et Royal Botanic Gardens</option>
-        <option value="outer">Frange périurbaine ouest</option>
-      </select>
-      <div id="result" aria-live="polite"></div>
-      <div class="share-box">
-        <button type="button" id="share">Partager la vue</button>
-        <output id="share-status" class="note" aria-live="polite"></output>
-        <input id="share-url" class="share-url" type="text" readonly hidden aria-label="Lien de partage de la carte">
-      </div>
-      <p id="support" class="note"></p>
-      <details>
-        <summary>Méthode et résultats</summary>
-        <div id="method" class="note"></div>
-        <p class="note"><a href="sources.html">Sources, données et crédits</a></p>
-      </details>
-    </aside>
-    <section id="map" aria-label="Carte interactive du Grand Melbourne">
-      <canvas id="canvas" tabindex="0" aria-label="Carte. Flèches pour se déplacer, plus et moins pour zoomer, Entrée pour interroger le centre"></canvas>
-      <p id="swipe-left-label" class="swipe-tag left" hidden>◀ 4 janvier 2025</p>
-      <p id="swipe-right-label" class="swipe-tag right" hidden>21 février 2025 ▶</p>
-      <div class="zoom" aria-label="Zoom">
-        <button id="plus" aria-label="Agrandir">+</button>
-        <button id="minus" aria-label="Réduire">−</button>
-      </div>
-      <div class="north" title="Nord">▲ N</div>
-      <div id="scale"></div>
-      <p id="map-message" role="status" hidden></p>
-    </section>
-  </main>
-  <footer>GALY Celyan · Master 1 GMS, Aix-Marseille Université · Contains modified Copernicus Sentinel data (2025) · <a href="sources.html">Sources et crédits cartographiques</a></footer>
-</body>
-</html>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 42 38" class="sun" aria-hidden="true"><path fill="#d8542c" stroke="none" d="M2 21a19 19 0 0 1 38 0Z"/><path stroke-width="2.6" d="M1 24.7H41M4 29.5H38M9 34.3H33"/></svg>
+    <div><strong>Urban Climate Atlas</strong><small>Victoria · Australia</small></div>
+    <span>Greater Melbourne<small>Landsat 9 · Summer 2025</small></span>
+  </div>
+  <nav aria-label="Explore the atlas">
+    <button id="dates" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 2v20M8 5H3v14h5m8-14h5v14h-5M8 10l-2 2 2 2m8-4 2 2-2 2"/></svg>Compare</button>
+    <button id="gardens"><svg viewBox="0 0 24 24"><path d="M5 18C0 7 11 6 21 3c0 12-4 19-16 15zm-2 3L15 10"/></svg>Parks<span> and vegetation</span></button>
+    <button id="coverage"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9l6-6M3 15 15 3M4 20 20 4m-9 10 5 5 5-6"/></svg>Coverage</button>
+    <button id="settings"><svg viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zm0 5 10 5 10-5M2 17l10 5 10-5"/></svg>Layers</button>
+  </nav>
+  <div class="tools">
+    <button id="info" aria-label="Methods, help and sources" title="Methods, help and sources"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg></button>
+    <button id="share" aria-label="Share this view"><svg viewBox="0 0 24 24"><path d="M9 8V7a5 5 0 0 1 5-5h1a5 5 0 0 1 0 10h-1M15 16v1a5 5 0 0 1-5 5H9A5 5 0 0 1 9 12h1m-2 4 8-8" transform="rotate(18 12 12)"/></svg><span>Share</span></button>
+  </div>
+</header>
+<main>
+ <aside aria-label="Legend and analysis">
+   <div id="intro">
+     <div class="eyebrow">Summer 2025 <i></i> Landsat 9</div>
+     <h1>Greater Melbourne</h1>
+     <p id="lead">Landsat 9 measures land surface temperature. Air temperature can differ.</p>
+   </div>
+   <div id="key">
+     <div class="key-title"><h2 id="subtitle"></h2><button id="indicator" aria-label="Change indicator or layer" title="Choose an indicator"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button></div>
+     <div id="legend" aria-label="Legend"></div>
+     <div id="compare-controls">
+       <div class="slider"><button id="show-feb" title="Show February in full" aria-label="Show 21 February only">‹</button>
+         <input type="range" id="swipe" min="0" max="100" step="1" value="50" aria-label="Share of the map showing 4 January on the left">
+         <button id="show-jan" title="Show January in full" aria-label="Show 4 January only">›</button>
+       </div>
+       <div class="range-copy"><label for="swipe">Comparison slider</label><output id="swipe-value" for="swipe">50%</output><button id="balance">Reset</button></div>
+     </div>
+   </div>
+   <div id="routes">
+     <div id="pair-options" class="segments" role="group" aria-label="Choose an indicator to compare">
+       <button data-pair="lst">Surface</button><button data-pair="ndvi">NDVI</button><button data-pair="local">Rural gap</button>
+     </div>
+     <div id="park-options" hidden>
+       <label for="park-list">Selected park</label>
+       <select id="park-list"></select>
+       <div class="segments"><button id="contrast">Park vs ring</button><button id="vegetation">NDVI</button><button id="park-lst">Surface</button></div>
+     </div>
+     <div id="cover-options" hidden>
+       <div class="segments"><button data-cover="validite">Pixels</button><button data-cover="couverture_sa2">Areas</button><button data-cover="qa_jan">Jan QA</button><button data-cover="qa_fev">Feb QA</button></div>
+       <select id="sector-list" aria-label="Select a statistical area (SA2)"></select>
+     </div>
+   </div>
+   <section id="reading">
+     <div id="result" aria-live="polite"></div>
+     <button id="clear" hidden>Clear selection</button>
+     <div id="chart" hidden></div>
+   </section>
+   <div id="bottom">
+     <button id="common"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="7"/><circle cx="15" cy="12" r="7"/></svg><span><b>59.5%</b> of land observed on both dates</span><span aria-hidden="true">↗</span></button>
+     <footer><b>Celyan Galy</b> · M1 GMS · Aix-Marseille University<br><a href="sources.html" target="_blank" rel="noopener">Sources and credits</a> <span>· Landsat 9 · Copernicus</span></footer>
+   </div>
+ </aside>
+ <section id="map" aria-label="Interactive map of Greater Melbourne">
+   <canvas id="canvas" tabindex="0" aria-label="Map. Use the arrow keys to pan, plus and minus to zoom, and Enter to inspect the centre."></canvas>
+   <div class="dates"><span id="swipe-left-label"><i></i>4 January 2025</span><span id="swipe-right-label"><i></i>21 February 2025</span></div>
+   <div id="handle" aria-hidden="true"><span><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></svg></span></div>
+   <div class="map-tools">
+     <div class="north" title="True north">N<svg viewBox="0 0 20 22"><path d="M10 1 2 20l8-5 8 5z"/><path d="M10 1v14l-8 5z" fill="currentColor"/></svg></div>
+     <div class="zoom"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button></div>
+     <button id="home" aria-label="Return to the Greater Melbourne overview" title="Overview"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/><circle cx="12" cy="12" r="3"/></svg></button>
+   </div>
+   <div class="locator"><svg viewBox="0 0 24 24"><path d="M19 10q0 4-7 12Q5 14 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+     <select id="view" aria-label="Zoom to an area">
+       <option value="metro">Greater Melbourne</option>
+       <option value="west">West Footscray and Tottenham</option>
+       <option value="centre">CBD and Royal Botanic Gardens</option>
+       <option value="outer">Western urban fringe</option>
+     </select>
+   </div>
+   <div id="scale"></div><div id="scene-key" hidden><i></i>4 Jan <i></i>21 Feb</div>
+   <p id="map-message" role="status" hidden></p>
+ </section>
+</main>
+<dialog id="layers" aria-labelledby="layers-title">
+ <div class="dialogtop"><h2 id="layers-title">Layers and display</h2><button class="close" aria-label="Close">×</button></div>
+ <label for="compare">Compare dates</label>
+ <select id="compare"><option value="">Single layer</option><option value="lst">Land surface temperature (°C)</option><option value="ndvi">Vegetation · NDVI</option><option value="local">Difference from local rural reference (°C)</option></select>
+ <label for="layer">Show a single layer</label><select id="layer"></select>
+ <label for="opacity">Opacity <output id="percent" for="opacity">100%</output></label>
+ <input type="range" min="0" max="100" value="100" id="opacity">
+ <div class="toggles">
+   <label><input type="checkbox" id="satellite">Satellite imagery from 4 January</label>
+   <label><input type="checkbox" id="places" checked>Place names</label>
+   <label><input type="checkbox" id="parks">Study park boundaries</label>
+   <label><input type="checkbox" id="transects">Transects</label>
+   <label><input type="checkbox" id="scenes">Usable Landsat scene footprints</label>
+ </div>
+ <button class="apply">View map</button>
+</dialog>
+<dialog id="about" aria-labelledby="about-title">
+  <div class="dialogtop"><h2 id="about-title">How to read the atlas</h2><button class="close" aria-label="Close">×</button></div>
+  <p>Drag the divider or use the slider, arrow keys, Home and End. The percentage shows how much of the map displays 4 January on the left. Both dates use the same colour scale.</p>
+  <p>Click or tap the map to inspect a location. Use the arrow keys to pan, + and − to zoom, and Enter to inspect the centre. Each 500 m cell summarises pixels valid on both dates. The source rasters have a different resolution.</p>
+  <p id="support"></p><div id="method"></div>
+  <p>Celyan Galy · Master 1 GMS, Aix-Marseille University<br>Contains modified Copernicus Sentinel data (2025).</p>
+  <a href="sources.html" target="_blank" rel="noopener">Data sources and credits ↗</a>
+</dialog>
+<dialog id="sharing" aria-labelledby="share-title">
+  <div class="dialogtop"><h2 id="share-title">Share this view</h2><button class="close" aria-label="Close">×</button></div>
+  <p id="share-status" role="status"></p><input id="share-url" type="text" readonly aria-label="Link to this view">
+  <p id="local-note">A local link works on this computer. On another device, open a copy of the atlas and paste the link here to restore the view.</p>
+  <label for="paste">Restore a saved view</label><input id="paste" type="text" autocomplete="off" placeholder="Link or #layer=… fragment">
+  <p id="link-error" role="alert"></p><button class="apply" id="restore">Restore view</button>
+</dialog>
+</body></html>
