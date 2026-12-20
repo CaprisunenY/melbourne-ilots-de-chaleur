@@ -12,13 +12,18 @@ Where do hot surfaces recur, and how much can vegetation, radar and urban form e
 
 | Chapter | Report pages | Question |
 |---|---|---|
-| Heat | 3 | Which land surfaces did Landsat observe twice? |
-| Hotspots | 4–5 | Where does heat recur under changing thresholds and rural references? |
-| Parks | 6 | How does the Royal Botanic Gardens surface compare with the surrounding ring? |
-| Satellites | 7–10 | Why did a cooler square return more radar energy than a hotter one? |
-| Streets | 11 | What changes between Flinders and Swanston in the 2012 thermal archive? |
-| 3D city | 12–15 | How much modelled shade remains if only buildings block sunlight? |
-| Findings | 16–20 | Do the patterns survive spatial validation and four summer samples? |
+| [01 · Two days](https://caprisuneny.github.io/melbourne-ilots-de-chaleur/#chapter=surface) | 1–3 | How much does the surface change with the weather? |
+| [02 · Coverage](https://caprisuneny.github.io/melbourne-ilots-de-chaleur/#chapter=coverage) | 3 | Which pixels did the sensors see twice? |
+| [03 · Hotspots](https://caprisuneny.github.io/melbourne-ilots-de-chaleur/#chapter=ranks) | 4–5 | Do the ranks survive a stricter threshold or rural comparison? |
+| [04 · Gardens](https://caprisuneny.github.io/melbourne-ilots-de-chaleur/#chapter=park) | 6 | How far below its surroundings does the Royal Botanic Gardens surface fall? |
+| [05 · Summers](https://caprisuneny.github.io/melbourne-ilots-de-chaleur/#chapter=seasons) | 7, 19 | Can more summer overpasses recover information in the gaps? |
+| [06 · Contrast](https://caprisuneny.github.io/melbourne-ilots-de-chaleur/#chapter=sensors) | 7–10 | How do the two selected hectares differ in vegetation and heat? |
+| [07 · Radar](https://caprisuneny.github.io/melbourne-ilots-de-chaleur/#chapter=radar) | 8–10 | Why can the cooler hectare return more microwave energy? |
+| [08 · Streets](https://caprisuneny.github.io/melbourne-ilots-de-chaleur/#chapter=streets) | 11 | What changes between Flinders and Swanston in the 2012 archive? |
+| [09 · LiDAR](https://caprisuneny.github.io/melbourne-ilots-de-chaleur/#chapter=lidar) | 12 | What structures did the airborne laser survey resolve? |
+| [10 · Shadows](https://caprisuneny.github.io/melbourne-ilots-de-chaleur/#chapter=city) | 13–15 | How much shade remains when buildings alone block the sun? |
+| [11 · Exception](https://caprisuneny.github.io/melbourne-ilots-de-chaleur/#chapter=exception) | 15 | How can Southbank have both canopy and high thermal ranks? |
+| [12 · Findings](https://caprisuneny.github.io/melbourne-ilots-de-chaleur/#chapter=verdict) | 16–20 | Does changing the reference change which district stands out? |
 
 ## Open the map
 
@@ -51,14 +56,30 @@ The chapter and camera structure adapts [Mapbox Storytelling](https://github.com
 
 ## Radar and surface heat
 
-Open the Satellites chapter for the central and western 100 m grids. Earlier evidence.html links now open the same view in the integrated atlas.
+Open the Districts section for the central and western 100 m grids. Earlier evidence.html links now open the same view in the integrated atlas.
 
 - **Sentinel-1A** uses VV and VH radar backscatter in dB. Compare each polarisation on 13 January and 18 February 2025, the VV/VH power ratio, or February minus January by polarisation. These are local Melbourne dates. The two descending orbit 118 passes were nine days after and three days before the corresponding Landsat passes.
-- **Landsat 9** provides surface temperatures, coverage and a separate recurrence analysis. The summer sample keeps eight overpasses from 2022–23 to 2025–26. For a hot date a square must reach the 90th percentile across both areas on that date. Counts require at least six observations.
+- **Landsat 9** provides surface temperatures, coverage and a separate recurrence analysis. The summer sample keeps eight overpasses from 2022–23 to 2025–26. For a hot date a square must reach the 90th percentile across both areas on that date. Counts require at least six observations. The final chapter also recalculates the threshold for each district separately.
 - **Sentinel-2** provides greenness and moisture indices for 4 January and 18 February 2025. The City of Melbourne canopy and built-cover maps use the 2021 and 2023 releases. They have a smaller footprint than the satellite maps.
 - **Airborne LiDAR** informs the local shade and vegetation summaries. These use the Victorian 2017 sample and modelled 2025 sun angles. No raw LiDAR points are distributed.
 
-The 100 m pilot is separate from the original 500 m urban hexagons. Grey hatching denotes unavailable values. Solid pale grey marks space outside the study areas. Colours saturate at the legend limits. The inspector retains values beyond those limits.
+The 100 m pilot is separate from the original 500 m urban hexagons. Dots over the basemap mark a missing measurement in the 100 m windows. Hatching serves the same purpose in the regional maps. The background is geographic context only. Colours saturate at the legend limits. The inspector retains values beyond those limits.
+
+### From incomplete observations to a testable conclusion
+
+Of 9,541 land-dominant hectares, 6,227 had adequate coverage on both 2025 dates. For 3,252 of the 3,314 remaining hectares, the 1 km cloud exclusion on either date alone removes over 30% of land. Masks overlap. The original two-date data remain unchanged.
+
+The summer view uses the eight retained passes listed in [the coverage table](summer-coverage.csv). On each date, rank all eligible observations from both windows together. Assign average ranks to ties, divide by the number seen and multiply by 100. Take the median of those daily percentiles for each hectare with at least four observations. Round for display. This retains 8,273 hectares, including 2,047 outside the original pair and excluding one paired cell. The inner west has a median of 69.15 and the centre 30.39 before rounding. Satellite imagery remains visible where support is insufficient.
+
+The last step counts how often a hectare reaches the daily 90th percentile. Retain at least six dates and require a hit on at least half the observed dates. A shared threshold gives 550/3,507 recurrent western cells and 71/3,724 central ones. Separate daily thresholds give 296 and 343. Both maps use the same sample. Only the shared threshold tests which district is hotter against a common reference.
+
+### Survey and city context
+
+The 2017 Victorian airborne sample occupies 3 × 2 km. The map shows 9,524 of 9,600 squares at 25 m spacing. Require measured returns in at least half of each square’s 625 metre cells before rounding. Calculate building and tall vegetation shares and the 90th percentile of height above ground. Buildings take priority where classes overlap. Open ground contributes zero height. The controlled analysis still uses the interior 236 supported hectares, 228 with all predictors.
+
+The 3D view uses a separate 1 m core of 3.84 km². A surrounding 2 m grid adds orientation within a 6.4 × 4.4 km frame, covering 16.08 km² inside municipal bounds including the core. Context uses the City of Melbourne footprint inventory, Vicmap trees and hydrography, road corridors, parks and the project’s 4 January 2025 image mosaic. Beyond the mapped buildings the satellite image is a backdrop. Facades and crown shapes are illustrative. No new street temperature was inferred.
+
+The map uses locally bundled Manrope under the [SIL Open Font License](Manrope-OFL.txt). Transitions honour the reduced-motion preference. The Index opens all twelve stops.
 
 ### How to read the prediction test
 

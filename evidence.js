@@ -35,7 +35,13 @@ function colour(v){
 }
 
 let cells;
+const gaps=(()=>{const t=document.createElement('canvas');t.width=t.height=8;
+ const z=t.getContext('2d');z.fillStyle='#fdffff36';z.fillRect(0,0,8,8);
+ z.fillStyle='#19273baf';z.fillRect(2,2,2,2);z.fillStyle='#fff';z.fillRect(2,2,1.3,1.3);
+ return ctx.createPattern(t,'repeat')})();
+metrics.season=[['Eight dates','2022–26','Landsat 9'],['#154669','#338a9c','#a0ccc3','#fae6ab','#ef9958','#d24a29','#84182b'],0,100,'','Median daily percentile','Each day is ranked separately across the two windows. At least four clear dates are needed. A high percentile means a relatively warm surface.'];
 metrics.repeat=[['Four summers','2022–26','Landsat 9'],['#e3eee9','#f9d991','#e37836','#ad3424','#681634'],0,100,'%','Hot-date frequency','The percentage of observed dates in the warmest 10% of the two areas combined. At least six valid dates out of eight are required.'];
+metrics.localrank=[['Four summers','2022–26','Landsat 9'],metrics.repeat[1],0,100,'%','Hot dates · local threshold','A hot date means a place was in its own district’s hottest 10%. Six or more observations are required. The same hectares enter both tests.'];
 const corners=StudyAreas[2].map(p=>project(...p));
 const A=new Float64Array(171*101),B=new Float64Array(A.length);
 function prepare(){
@@ -49,6 +55,8 @@ for(const [id,r] of cells){
  r.ix=(id%170)+171*Math.floor(id/170);
  r.xy=[(A[r.ix]+A[r.ix+172])/2,(B[r.ix]+B[r.ix+172])/2];
  const freq=r.hot[0]?r.hot[1]*100/r.hot[0]:null;r.repeat=[freq,freq];
+ const v=Study.bin[id*3+1];r.season=v===255?[null,null]:[v,v];r.count=Study.bin[id*3];r.localCount=Study.bin[127800+id];
+ const share=r.localCount===255?null:r.localCount*100/r.count;r.localrank=[share,share];
 }
 }
 let active=false,layer='vv',id=null,where='both',paired=true,sw=50;
@@ -62,6 +70,7 @@ function updateDivider(){
 }
 function fit(area){
  where=areaNames[area]?area:area==='centre'?'central':'both';
+ if(id!=null&&where!=="both"&&((where==="west")!==(id%170<90)))id=null;
  const [i,j,ww,hh]=where==='west'?[38,43,78,70]:where==='central'?[133,60,74,75]:[85,53,174,94];
  state.x=A[j*171+i];state.y=B[j*171+i];state.custom=true;
  state.scale=Math.min(state.w/ww,(state.h-68)/hh)*.00705;
@@ -69,8 +78,8 @@ function fit(area){
  update();render()
 }
 function select(k,area,chosen=null){
- prepare();active=true;layer=Object.hasOwn(metrics,k)?k:'vv';paired=layer!=='repeat';id=cells.has(chosen)?chosen:null;
- for(const r of cells.values())r.paint=r[layer].map(v=>v==null?hatch:colour(v));
+ prepare();active=true;layer=Object.hasOwn(metrics,k)?k:'vv';paired=!['repeat','season','localrank'].includes(layer);id=cells.has(chosen)?chosen:null;
+ for(const r of cells.values())r.paint=r[layer].map(v=>v==null?gaps:colour(v));
  if(area!=='preserve')state.swipe=50;updateSwipe(state.swipe);
  element('handle').hidden=!paired;
  element('swipe').setAttribute('aria-label','Share of the map showing '+metrics[layer][0][0]);
@@ -78,7 +87,7 @@ function select(k,area,chosen=null){
  element('show-feb').setAttribute('aria-label','Show '+metrics[layer][0][1]+' only');element('compare-controls').hidden=!paired;
  element('routes').hidden=true;element('subtitle').textContent=metrics[layer][5];
  const [t,p,l,h,u]=metrics[layer];
- element('legend').innerHTML=`<div class="legend-scale" style="background:linear-gradient(to right,${p.join(',')})"></div><div class="ends"><span>≤ ${l}${u}</span><span class="nodata">No data</span><span>≥ ${h}${u}</span></div>`;
+ element('legend').innerHTML=`<div class="legend-scale" style="background:linear-gradient(to right,${p.join(',')})"></div><div class="ends"><span>≤ ${l}${u}</span><span class="nodata">No observation</span><span>≥ ${h}${u}</span></div>`;
  if(area==='preserve'){update();render()}else fit(area);
 }
 function label(x,y,t,col){
@@ -94,14 +103,16 @@ function label(x,y,t,col){
 function render(){
  if(!active)return;
  const w=state.w,h=state.h,scale=state.scale,split=state.swipe*w/100;
- ctx.fillStyle='#dfe7e4';ctx.fillRect(0,0,w,h);
- const bg=image('satellite','jpg');
+ ctx.fillStyle='#c2d2db';ctx.fillRect(0,0,w,h);
+ const bg=image('district','jpg');
  if(bg&&element('satellite').checked){
-  const [a,b,c,d]=data.extent,[x,y]=screen(a,d);
-  ctx.globalAlpha=.32;ctx.drawImage(bg,x,y,(c-a)*scale,(d-b)*scale);ctx.globalAlpha=1
+  const [west,south,east,north]=data.extent,regional=image('satellite','jpg');
+  if(regional){ctx.save();ctx.globalAlpha=.36;ctx.drawImage(regional,...screen(west,north),(east-west)*scale,(north-south)*scale);ctx.restore()}
+  const [x0,y0]=screen(...corners[0]),[x1,y1]=screen(...corners[1]),[x2,y2]=screen(...corners[2]);
+  ctx.save();ctx.globalAlpha=.60;ctx.transform(x1-x0,y1-y0,x2-x0,y2-y0,x0,y0);ctx.drawImage(bg,-5/17,-.6,27/17,2.2);ctx.restore()
  }
  const x0=w/2-state.x*scale,y0=h/2+state.y*scale;
- ctx.globalAlpha=Number(element('opacity').value)/100;
+ ctx.globalAlpha=Number(element('opacity').value)/100*.92;
  for(let side=0;side<(paired?2:1);side++){
   ctx.save();
   if(paired){ctx.beginPath();ctx.rect(side?split:0,0,side?w-split:split,h);ctx.clip()}
@@ -116,6 +127,11 @@ function render(){
  }
  ctx.globalAlpha=1;
  if(element('places').checked){
+  if(where==='both'&&state.w>620){
+   for(const [j,l] of [[13036,'INNER WEST'],[6630,'CENTRAL MELBOURNE']]){
+    const [x,y]=screen(A[j],B[j]);ctx.save();ctx.fillStyle='#142d42';ctx.font='bold 11px Arial';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#ffffffbd';ctx.strokeText(l,x,y);ctx.fillText(l,x,y);ctx.restore()
+   }
+  }
   for(const [i,t,c] of [[1931,'A  Maribyrnong','#aa3a22'],[11363,'B  Botanic Gardens','#106157']]){
    const [x,y]=screen(...cells.get(i).xy);label(x,y,t,c)
   }
@@ -142,16 +158,22 @@ function update(){
  const median=a=>!a.length?null:(a[Math.floor((a.length-1)/2)]+a[Math.floor(a.length/2)])/2;
  const values=r?r[layer]:cols.map(median);
  el.innerHTML=`<div class="over">${r?'Cell '+id+' · 100 m':areaNames[where]+' · medians'}</div><div class="two"><div>${t[0][0]}<b>${fmtv(values[0],t[4])}</b></div>${paired?'<'+'div>'+t[0][1]+'<b>'+fmtv(values[1],t[4])+'</b></div>':''}</div>`+
- (r?`<p>Paired coverage ${fmtv(r.support[1],'%')} · LST ${r.lst.map(v=>fmtv(v,'°C')).join(' / ')}<br>${r.hot[0]?r.hot[1]+' hot dates out of '+r.hot[0]:'Fewer than six observed dates'}</p><div class="nudge"><button data-m="-1" aria-label="West">←</button><button data-m="-170" aria-label="North">↑</button><button data-m="170" aria-label="South">↓</button><button data-m="1" aria-label="East">→</button><button data-m="0">Reset</button></div>`:`<p>${cols[0].length.toLocaleString('en-AU')}${cols[0].length!==cols[1].length?' / '+cols[1].length.toLocaleString('en-AU'):''} valid of ${count.toLocaleString('en-AU')} cells. Select a square to inspect it.</p>`);
+ (r?`<p>Paired coverage ${fmtv(r.support[1],'%')} · LST ${r.lst.map(v=>fmtv(v,'°C')).join(' / ')}<br>${r.hot[0]?(layer==='localrank'?r.localCount:r.hot[1])+(layer==='localrank'?' locally hot dates out of ':' hot dates out of ')+r.hot[0]:r.count+' usable dates out of 8'}</p><div class="nudge"><button data-m="-1" aria-label="West">←</button><button data-m="-170" aria-label="North">↑</button><button data-m="170" aria-label="South">↓</button><button data-m="1" aria-label="East">→</button><button data-m="0">Reset</button></div>`:`<p>${cols[0].length.toLocaleString('en-AU')}${cols[0].length!==cols[1].length?' / '+cols[1].length.toLocaleString('en-AU'):''} valid of ${count.toLocaleString('en-AU')} cells. Select a square to inspect it.</p>`);
  for(const b of el.querySelectorAll('button'))b.onclick=()=>{const j=+b.dataset.m;if(!j)id=null;else if(cells.has(id+j))id+=j;update();render()};
  element('takeaway').textContent=t[6];
+ if(r&&r[layer].some(x=>x==null)){
+  const why=Study.bin[id*3+2]===1&&['lst','ndvi','ndmi'].includes(layer)?'More than 30% of land is within 1 km of a cloud detection.':r.support[0]<50?'Less than half this square is land.':'The selected indicator lacks sufficient observations here.';
+  el.insertAdjacentHTML('beforeend','<p>'+why+'</p>')
+ }
  for(const b of document.querySelectorAll('[data-cell]'))b.setAttribute('aria-pressed',String(+b.dataset.cell===id));
  for(const b of document.querySelectorAll('[data-area]'))b.setAttribute('aria-pressed',String(b.dataset.area===where));
  if(r&&window.Journey)Journey.toast('Cell '+id+'  ·  '+values.slice(0,paired?2:1).map(v=>fmtv(v,t[4])).join(' / '))
 }
 function focus(i){
  const p=cells.get(i);if(!p)return;
- id=i;where=i===1931?'west':'central';state.x=p.xy[0];state.y=p.xy[1];state.scale=Math.min(state.w,state.h)/4900;
+ id=i;where=i===1931?'west':'central';state.x=p.xy[0];state.y=p.xy[1];state.scale=Math.min(state.w,state.h)/2660;
+ state.x+=Math.min(state.w*.21,state.h*.27)/state.scale;
+ state.y-=(i===1931?.11:.025)*state.h/state.scale;
  update();render()
 }
 return {select,fit,pick,render,focus,updateDivider,metrics,get cells(){prepare();return cells},get paired(){return paired},get active(){return active},off(){active=false;element('swipe').setAttribute('aria-label','Share showing 4 January');element('show-jan').setAttribute('aria-label','Show 4 January only');element('show-feb').setAttribute('aria-label','Show 21 February only')},get layer(){return layer},get area(){return where},get id(){return id}}

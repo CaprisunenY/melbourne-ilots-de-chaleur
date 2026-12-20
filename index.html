@@ -10,15 +10,16 @@
 <script defer src="melbourne-data.js"></script>
 <script defer src="melbourne-synthese.js"></script>
 <script defer src="hotspot-sensitivity.js"></script>
-<script defer src="carte.js?v=journey1"></script>
-<link rel="stylesheet" href="journey.css?v=1">
+<script defer src="carte.js?v=survey4"></script>
+<link rel="stylesheet" href="journey.css?v=4">
+<link rel="stylesheet" href="atlas.css">
 <script defer src="central.js"></script><script defer src="west.js"></script>
-<script defer src="places.js"></script><script defer src="city.js"></script>
-<script defer src="evidence.js?v=3"></script><script defer src="journey.js"></script>
+<script defer src="observations.js"></script><script defer src="field.js"></script><script defer src="places.js"></script><script defer src="city.js?v=4"></script>
+<script defer src="evidence.js?v=4"></script><script defer src="journey.js?v=4"></script>
 </head>
 <body>
 <header>
-<button class="signature" id="start" title="Start the story"><svg viewBox="0 0 52 41" width="50" height="40" aria-hidden="true"><circle cx="23" cy="21" r="18" fill="#ff8758"/><path d="M1 33V21h7v4h4V13h4v11h3V6h5v19h4V16h5v9h5V12h3v14h8v8Z" fill="#133233"/><path d="M3 32q12-4 22 0t23 0M6 37q9-4 19 0t19 0" fill="none" stroke="#f8efdc" stroke-width="1.7"/></svg><span>Melbourne <em>in Heat</em><small>URBAN CLIMATE ATLAS</small></span></button>
+<button class="signature" id="start" title="Start the story"><svg viewBox="0 0 46 46" aria-hidden="true"><defs><linearGradient id="sunrise" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#ffab31"/><stop offset="1" stop-color="#fc4126"/></linearGradient></defs><circle cx="23" cy="23" r="22.5" fill="url(#sunrise)"/><path d="M7 29q8-2 10-11t11-9M8 34q12-2 15-13t12-9M12 38q12-1 16-13t11-8M20 40q9-2 13-12t7-5" stroke="white" stroke-width="2.1"/></svg><span>Melbourne <em>Heat</em><small>URBAN CLIMATE ATLAS</small></span></button>
 <nav id="chapters" aria-label="Story chapters"></nav>
 <div class="tools"><button id="contents" aria-label="Open story contents" title="Contents">Chapters</button><button id="info" aria-label="Methods, help and sources" title="Methods, help and sources"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg></button>
     <button id="share" aria-label="Share this view"><svg viewBox="0 0 24 24"><path d="M9 8V7a5 5 0 0 1 5-5h1a5 5 0 0 1 0 10h-1M15 16v1a5 5 0 0 1-5 5H9A5 5 0 0 1 9 12h1m-2 4 8-8" transform="rotate(18 12 12)"/></svg><span>Share</span></button>
@@ -26,7 +27,7 @@
 </header>
 <main>
  <div class="rail"><aside aria-label="Story and measurements" tabindex="-1">
-<section class="storytop"><div class="kicker" id="counter"></div><h1 id="question"></h1><p id="premise"></p><div id="proof"></div></section>
+<div class="routeHead"><div id="ticks"></div><div id="scaleName"></div></div><section class="storytop"><div class="kicker" id="counter"></div><h1 id="question"></h1><p id="premise"></p><details id="reason"><summary>How to read this view</summary><div id="storyWhy"></div></details><div id="proof"></div></section>
 <div id="extra"></div><div id="customLegend"></div>
 <div class="legacy">
    <div id="intro">
@@ -79,6 +80,9 @@
    <canvas id="canvas" tabindex="0" aria-label="Map. Use the arrow keys to pan, plus and minus to zoom, and Enter to inspect the centre."></canvas>
    <canvas id="model" hidden tabindex="0" aria-label="Central Melbourne. Drag to move, use arrow keys to pan, Q and E to rotate and plus or minus to zoom."></canvas>
 <div id="loading" hidden role="status">Preparing the central survey…</div>
+<canvas id="outgoing" aria-hidden="true"></canvas>
+<button id="mini" aria-label="Reset camera. The dot shows your position within central Melbourne." hidden><span id="locatorDot"></span><b>Yarra · CBD</b></button>
+<button id="lift" hidden></button>
 <div id="cityBar" hidden></div>
 <div id="lensTools" hidden></div>
 <div id="readout" role="status" hidden></div>
@@ -108,7 +112,7 @@
    <p id="map-message" role="status" hidden></p>
  </section>
 </main>
-<dialog id="indexDialog"><div class="dialogtop"><h2>Follow the evidence</h2><button class="close" aria-label="Close">×</button></div><div id="indexList"></div></dialog>
+<dialog id="indexDialog"><div class="dialogtop"><h2>Follow the investigation</h2><button class="close" aria-label="Close">×</button></div><p>Does vegetation explain where Melbourne’s surfaces stay hot?</p><div id="indexList"></div></dialog>
 <dialog id="layers" aria-labelledby="layers-title">
  <div class="dialogtop"><h2 id="layers-title">Layers and display</h2><button class="close" aria-label="Close">×</button></div>
  <div id="more"><button data-go="3">100 m satellite comparison</button><button data-go="4">Street detail</button><button data-go="5">3D city</button></div><p>Choose a regional layer to return to the metropolitan map.</p>
@@ -130,8 +134,8 @@
   <div class="dialogtop"><h2 id="about-title">How to read the atlas</h2><button class="close" aria-label="Close">×</button></div>
   <p>Drag the divider or use the slider, arrow keys, Home and End. The percentage controls how much of the left-hand image is visible. Both dates use the same colour scale.</p>
   <p>Click or tap the map to inspect a location. Use the arrow keys to pan, + and − to zoom, and Enter to inspect the centre. Each 500 m cell summarises pixels valid on both dates. The source rasters have a different resolution.</p>
-  <p>The story moves from metropolitan surface heat to two street corridors. The 2012 thermal archive uses local deciles. Solar shadows refer to reconstructed geometry with 2025 sun angles. The two satellite scenes and the historical flight answer different questions.</p>
-<p>In 3D, drag to move and use the rotate buttons or Q and E. Use the site selector to compare streets. Tap a feature to inspect it. The canopy switch changes modelled shade only.</p>
+  <p>Use Page Down or Page Up to move through twelve views. Start with regional heat, test the observation mask and compare two neighbourhoods before looking at individual streets. The 2012 thermal archive uses local deciles. Uncoloured satellite imagery outside an analysis boundary provides geographical context only. Solar shadows refer to reconstructed geometry with 2025 sun angles. The two satellite scenes and the historical flight answer different questions.</p>
+<p>In 3D, drag to move and use the rotate buttons or Q and E. Use the site selector to compare streets. Tap a feature to inspect it. The canopy switch changes modelled shade only. The locator shows your position relative to the river. Choose LiDAR to see the full airborne sample.</p>
 <p id="support"></p><div id="method"></div>
   <p>Celyan Galy · Master 1 GMS, Aix-Marseille University<br>Contains modified Copernicus Sentinel data (2025).</p>
   <a href="sources.html" target="_blank" rel="noopener">Data sources and credits →</a>

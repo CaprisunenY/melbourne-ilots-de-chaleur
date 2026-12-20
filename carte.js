@@ -243,7 +243,7 @@ function draw() {
   if (!state.scale) return;
   const [w, s, e, n] = data.extent;
   ctx.clearRect(0, 0, state.w, state.h);
-  ctx.fillStyle = '#e8efee';
+  ctx.fillStyle = '#d7e4eb';
   ctx.fillRect(0, 0, state.w, state.h);
   gridlines();
   const [x, y] = screen(w, n);
@@ -251,7 +251,7 @@ function draw() {
   const dh = (n - s) * state.scale;
   if (element('satellite').checked || layer.value === 'satellite') {
     const sat = image('satellite', 'jpg');
-    if (sat) ctx.drawImage(sat, x, y, dw, dh);
+    if (sat){ctx.save();ctx.globalAlpha=layer.value==='satellite'?1:.45;ctx.drawImage(sat,x,y,dw,dh);ctx.restore()}
   }
   if(layer.value==='parcs_contrastes' && state.scale>.012 && element('places').checked){
     ctx.save();ctx.lineWidth=1;ctx.strokeStyle='#7d96947d';ctx.fillStyle='#fffcf67a';
@@ -544,8 +544,8 @@ async function shareView() {
 const surface=document.createElement('canvas'), mask=surface.getContext('2d');
 const tile=document.createElement('canvas');tile.width=tile.height=7;
 const pen=tile.getContext('2d');
-pen.fillStyle='#e3e5e0';pen.fillRect(0,0,7,7);
-pen.strokeStyle='#909e9b';pen.lineWidth=1.1;pen.beginPath();
+pen.fillStyle='rgba(226,233,238,.36)';pen.fillRect(0,0,7,7);
+pen.strokeStyle='rgba(66,80,92,.53)';pen.lineWidth=1.1;pen.beginPath();
 for(let x=-7;x<=7;x+=7){pen.moveTo(x,7);pen.lineTo(x+7,0)}pen.stroke();
 const hatch=ctx.createPattern(tile,'repeat');
 function stripes(base,cut,x,y,w,h){
