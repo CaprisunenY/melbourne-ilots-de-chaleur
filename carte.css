@@ -228,3 +228,9 @@ aside{padding-inline:17px;border:none;border-top:1px solid var(--line)}
 
 #intro h1{font-size:clamp(27px,calc(var(--rail) * .096),40px)}
 #credits button.apply{min-height:44px}
+#radar{align-self:center;display:flex;align-items:center;min-height:40px;padding:0 10px;color:#0f6058;background:#e2eee8;text-decoration:none;border-radius:5px;font-weight:650;font-size:14px;white-space:nowrap;gap:4px}
+#radar:hover{background:#d2e7dc}
+@media(max-width:1350px){#radar span{display:none}nav{gap:15px;padding-left:13px}}
+@media(max-width:1180px){#share span,nav span{display:none}.tools{gap:4px;padding-right:10px}#share{padding:0 9px}}
+@media(max-width:1040px),(max-height:560px){nav{gap:0;padding-left:0}#radar{padding:0 6px;font-size:12px}#radar span{display:none}#share{padding:0}.tools{gap:1px}}
+@media(max-width:365px){.brand small{letter-spacing:0;font-size:9px}.brand span{font-size:17px}.brand{gap:6px;padding-left:6px}.sun{width:24px}}

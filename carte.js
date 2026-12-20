@@ -927,3 +927,6 @@ resize();
 if(!linkState(location.hash))change('lst','lst_jan');
 new ResizeObserver(resize).observe(element('map'));
 
+element('radar').addEventListener('click', () => {
+  try { sessionStorage.setItem('atlasView', new URL(buildShareURL()).hash); } catch {}
+});
