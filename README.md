@@ -10,6 +10,12 @@ The atlas compares Landsat 9 **land surface temperatures** in Greater Melbourne 
 
 Where do hot surfaces recur, and how much can vegetation, radar and urban form explain? Use the next button, chapter menu or Page Down and Page Up. A single map follows the report from the region to a street and back to the full sample.
 
+The orange action beneath each question puts a specific observation to the test. For instance, compare the stands and the playing field, then move to the [CBD towers](https://caprisuneny.github.io/melbourne-ilots-de-chaleur/#chapter=lidar&x=693&y=609&span=870&pitch=54&bearing=22&raised=1). In the following chapter, remove and restore the crowns over Swanston Street without changing the modelled sun angle. In the last chapter, switch from a common threshold to district-specific ones.
+
+The map toolbar keeps the active measurements, dates and legend together. Select the list icon on a small screen to open the legend. In the street and LiDAR chapters, **3D tilt** and **2D plan** keep the same map centre. The laser columns represent 90th percentile height above ground in 25 m squares. When the colour shows a cover fraction, height still represents that percentile. The 2012 ranks use later building and tree geometry for orientation. Wall shading represents the geometry alone.
+
+The regional relief in `terrain.jpg` uses Geoscience Australia DEA Land Cover 2025 and the one arc-second SRTM DEM (CC BY 4.0). Both grids were reprojected to the display extent. Average elevation and nearest-neighbour land cover provide context. A fixed synthetic light source and a 2.35 multiplier on slope make landforms legible. This backdrop is separate from the street shade calculation.
+
 | Chapter | Report pages | Question |
 |---|---|---|
 | [01 · Two days](https://caprisuneny.github.io/melbourne-ilots-de-chaleur/#chapter=surface) | 1–3 | How much does the surface change with the weather? |

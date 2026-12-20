@@ -1,0 +1,126 @@
+/* Keep the atlas out of the body's auto-placement grid. Browser insertions can
+   precede the app. Neither header height nor map offsets depend on them. */
+body{display:block;position:relative;overflow:hidden;padding:0;background:#e6edf2}
+#atlasApp{position:absolute;inset:0;display:flex;flex-direction:column;isolation:isolate;min-width:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);background:linear-gradient(145deg,#edf2f6,#dbe4ed)}
+#atlasApp>header{display:flex;flex:none;position:static;align-items:center;justify-content:space-between;min-height:64px;height:auto;padding:8px 24px;gap:12px;flex-wrap:wrap;border:0;color:#17283f;background:#fcfdff;box-shadow:0 1px 0 #1d314213;z-index:2}
+#atlasApp header>*{flex:none;max-width:100%}
+#atlasApp>main{flex:1 1 0;min-height:0;margin:0;padding:14px;gap:13px;width:100%;isolation:isolate}
+#atlasApp #chapters{background:transparent;border:0;gap:10px;height:auto;padding:0}
+#atlasApp #chapters button{font-size:13px;letter-spacing:-.25px;height:38px;position:relative;padding-inline:14px}
+#atlasApp #chapters button[aria-current=step]{background:#e9eff6;color:#122844;box-shadow:none}
+#atlasApp #chapters button[aria-current=step]:before{content:'';display:block;width:6px;height:6px;border-radius:6px;background:#ff642a;align-self:center}
+#atlasApp #chapters button{flex-direction:row;align-items:center}
+#atlasApp .tools #contents,#atlasApp .tools #info{background:#edf2f6}
+#atlasApp .tools #contents{white-space:nowrap;letter-spacing:-.2px;font-feature-settings:"tnum"}
+#atlasApp #start{white-space:nowrap}
+#atlasApp #start:hover{color:#152944}
+.stage{container:stage / inline-size;min-width:0;min-height:0;grid-row:1;display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);border-radius:20px;box-shadow:0 2px 6px #173a5914,0 0 0 1px #172a430d;overflow:hidden;position:relative;isolation:isolate;background:white}
+#atlasApp .rail{border-radius:20px}
+#atlasApp #map{grid-row:2;grid-column:1;border-radius:0;box-shadow:none;--pad:16px}
+#workbar{display:flex;align-items:center;gap:9px;min-width:0;flex-wrap:wrap;background:#fdfefe;z-index:5;min-height:58px;padding:8px 14px;box-shadow:0 1px 0 #152c4517}
+#workbar #flatBar:empty,.modelOn #flatBar,.modelOn #workbar .dates{display:none}
+#workbar #cityBar,#workbar .dates,#workbar #chapterTitle,#workbar #relief,#workbar #lift{position:static;inset:auto;margin:0;transform:none;float:none;box-shadow:none;flex:none}
+#workbar .tabs{max-width:100%;background:#eaf0f5;padding:3px;box-shadow:none;border:0;gap:2px;border-radius:22px;display:flex;align-items:center}
+#workbar .tabs button,#workbar #lift,#workbar #relief{border-radius:19px;padding:6px 15px;min-width:0;min-height:34px;flex:auto;width:auto;font:700 12.5px/1.26 Manrope,Arial;white-space:nowrap;letter-spacing:-.16px;background:transparent;color:#364f69;box-shadow:none;gap:6px}
+#workbar .tabs button:is(:hover,:focus-visible){background:#dce7f0}
+#workbar .tabs [aria-pressed=true],#workbar .tabs button[aria-pressed=true]:hover{background:#182f4a;color:#fff;box-shadow:0 1px 4px #0f24451c}
+#workbar #lift,#workbar #relief{background:#fff;border:1px solid #c9d6e2;padding:6px 13px}
+#workbar #lift:hover,#workbar #relief:hover{background:#f5f8fc}
+#workbar .timebar{margin-left:auto;max-width:100%;font-feature-settings:'tnum'}
+#workbar .dates{display:flex;gap:20px;align-items:center;justify-content:space-between}
+#workbar .dates span,#workbar #chapterTitle{gap:7px;letter-spacing:-.15px;color:#29425e;font:700 12px/1.35 Manrope,Arial;background:none;border:0;padding:0 3px;box-shadow:none;border-radius:0}
+#workbar .dates span.inactive{color:#617489}
+#workbar .dates i{height:13px;width:13px}
+#workbar .dates:not(.single) span:before{content:'';width:14px;height:14px;border:1px solid #233b54;border-radius:50%;background:linear-gradient(to right,#233b54 50%,transparent 50%)}
+#workbar .dates span+span:before{transform:rotate(180deg)}#workbar .dates i{display:none}
+#workbar .dates span.inactive:before{background:transparent}
+.modelOn #workbar #chapterTitle{display:block}
+#map #lensTools,#map .map-tools{top:var(--pad);right:var(--pad);box-shadow:var(--shadow);border-radius:14px;overflow:hidden;gap:0;display:grid;align-items:center;background:var(--glass);z-index:3}
+#map .map-tools .north,#map .map-tools .zoom,#map .map-tools #home,#map #lensTools button,#map .map-tools button{border:0;background:none;box-shadow:none;border-radius:0}
+#map .map-tools button,#map .map-tools .north,#map #lensTools button{height:41px;width:42px;border-top:1px solid #dee5eb}
+#map .map-tools .north{border-top:0;font:700 9px/1 Manrope;padding:4px 9px}
+#map .map-tools .north svg{width:13px;height:14px}
+#map #lensTools button:hover,#map .map-tools button:hover{background:#e8eff6}
+.modelOn #map .map-tools{display:none}
+#map #mini{width:138px;height:88px;bottom:67px;display:block}
+#map #mini.plan{background:#d3dfe2 url('terrain.jpg') center / 100% 100% no-repeat;width:100px;height:106px}
+#map #mini b{padding:1px 5px;background:#142b45bd;border-radius:5px;left:4px;bottom:4px;color:#fff}
+#map #mini.plan #locatorDot{height:10px;width:10px;box-shadow:0 0 0 4px #1a5d944d}
+#map #mini.plan #locatorDot:after{display:none}
+#map #readout{top:auto;bottom:85px;max-width:min(78%,420px)}
+#map #scale{border-radius:10px}
+#map #mapJump #shortcuts button[aria-pressed=true]{background:#dfeaf3}
+#tryView{padding:4px 0;min-height:35px;font:700 13px/1.35 Manrope,Arial;gap:7px;color:#a43b14;justify-content:flex-start;text-align:left;letter-spacing:-.1px}
+#tryView:before{content:'';width:15px;height:15px;flex:none;border-radius:50%;background:radial-gradient(circle,#d95119 0 24%,white 30% 46%,#d95119 55% 65%,transparent 70%)}
+#tryView:hover{text-decoration:underline}
+.testrow{margin-top:7px}
+#tryResult:not(:empty){display:block;font:600 12.5px/1.55 Manrope,Arial;padding:7px 10px;border-left:2px solid #ec6833;background:#f8f3ed;color:#422e29;margin-bottom:8px}
+#reason{margin:2px 0 8px}#reason summary{font-size:12px;line-height:1.75}
+#question,.modelOn #question,body[data-chapter=sensors] #question{font-size:clamp(31px,2.52vw,42px)}
+#ticks{gap:4px}#ticks i{height:4px}#scaleName{margin-top:13px}
+#atlasApp .routeHead{padding-top:21px}
+#map #scene-key{bottom:128px}
+@media(min-width:1060px) and (max-width:1160px){#atlasApp #chapters{gap:0}#atlasApp #chapters button{padding-inline:10px}}
+@media(max-width:1059px),(max-height:595px){#atlasApp>header{padding:6px 13px;min-height:54px}#atlasApp>main{padding:8px;gap:8px}#atlasApp .rail,.stage{border-radius:15px}#atlasApp #chapters{display:none}}
+@media(max-width:900px),(max-height:595px){
+ #question,.modelOn #question,body[data-chapter=sensors] #question{font-size:25px;line-height:1.06}
+ #atlasApp .routeHead{padding-top:12px}#tryView{font-size:12px;min-height:27px}
+ .testrow{margin-top:4px}#atlasApp>header{gap:4px;min-height:47px;padding:5px 10px}#atlasApp>main{padding:6px;gap:6px}
+ #scaleName{margin-top:8px}
+}
+@media(max-height:500px) and (min-width:621px){#atlasApp>header{min-height:42px;padding-block:2px}#atlasApp>main{padding-block:4px}#atlasApp #map{--pad:9px}}
+@media(max-width:760px) and (orientation:portrait),(max-width:620px){
+ #atlasApp>main{grid-template-rows:minmax(198px,1fr) clamp(270px,45dvh,530px)}
+ #atlasApp .stage{grid-row:1}#atlasApp .rail{grid-row:2}
+}
+@media(max-width:389px){#atlasApp #start small,#atlasApp #start svg{display:none}#atlasApp #start span{font-size:15px}#atlasApp>header{padding-inline:7px}#atlasApp .tools{gap:3px}#atlasApp .tools #contents{padding-inline:7px}}
+@container stage (max-width:840px){
+ #workbar{min-height:46px;padding:5px 9px;gap:5px}
+ #workbar .tabs button,#workbar #lift,#workbar #relief{min-height:31px;padding:5px 10px;font-size:12px}
+ #workbar .dates span,#workbar #chapterTitle{font-size:11.5px}
+ #workbar .dates{gap:7px}
+ #atlasApp #map{--pad:11px}
+ #map #mini{display:none}
+ #map #mapJump{gap:6px}
+ #map #shortcuts button,#map #mapJump #threeD{font-size:11px;padding-inline:9px;gap:3px}
+ #map #scale{font-size:10px}
+}
+@container stage (max-width:585px){
+ #workbar{padding:4px 8px;gap:3px;min-height:44px;justify-content:space-between}
+ #workbar .tabs button,#workbar #lift,#workbar #relief{font-size:11px;padding:5px 10px;min-height:30px}
+ #workbar .timebar{position:absolute;top:calc(100% + 6px);left:9px;right:9px;pointer-events:none}
+ #workbar{position:relative}
+ #workbar .dates span,#workbar #chapterTitle{font-size:10.5px;line-height:1.4;background:#132b44f0;color:white;box-shadow:0 1px 6px #11274424;width:max-content;padding:5px 9px;border-radius:8px;white-space:normal;gap:4px}
+ #workbar .dates:not(.single) span:before{border-color:white;background:linear-gradient(90deg,white 50%,transparent 50%);width:10px;height:10px}
+ #workbar .dates span.inactive{background:#4b6176}
+ #workbar .dates.single{justify-content:start}
+ #map #lensTools,#map .map-tools{top:40px}
+ #map .map-tools button,#map .map-tools .north,#map #lensTools button{height:34px;width:36px}
+ #map #shortcuts button,#map #mapJump #threeD{font-size:10px;min-height:40px;padding-inline:7px}
+ #atlasApp #map{--pad:8px}
+ #map #readout{bottom:63px;font-size:11px;padding:6px 9px}
+ #map #scale{bottom:10px;right:8px;padding:5px 7px}
+}
+@container stage (max-width:367px){
+ #workbar .tabs button,#workbar #relief,#workbar #lift{font-size:10.5px;padding-inline:7px}
+ #map #mapJump #shortcuts button,#map #mapJump #threeD{padding-inline:5px;font-size:9.5px}
+ #map #scale{bottom:57px}
+}
+@media(max-height:430px),(max-width:620px) and (max-height:715px){
+ #map #lensTools,#map .map-tools{top:39px}
+ #map .map-tools button,#map .map-tools .north,#map #lensTools button{height:30px;width:32px}
+ #map #mini{display:none}
+ #map #readout{bottom:61px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+#workbar #lift,#workbar #relief{flex:none}
+#workbar #openKey{padding:5px 11px;gap:6px;border-radius:20px;min-height:34px;background:#fff;color:#29425e;border:1px solid #d6e0e8;font:700 12px Manrope,Arial;flex:none}
+#workbar #openKey svg{width:17px;height:17px;stroke-width:2;stroke-linecap:round}
+#workbar #openKey:hover{background:#edf3f6}
+#mapKey{width:min(380px,92vw);padding:22px}
+#keyCopy{margin:18px 0 10px;font-size:13px}
+#keySource{color:#526a80;font-size:12px}
+#mapKey .steps{display:flex}#mapKey .steps span{flex:1}
+@container stage (max-width:895px){#workbar #openKey span{display:none}#workbar #openKey{padding:6px;min-height:32px;width:32px}}
+@container stage (max-width:390px){#workbar .tabs button,#workbar #relief,#workbar #lift{padding-inline:7px}}
+@container stage (max-width:344px){#workbar .tabs button,#workbar #relief,#workbar #lift{padding-inline:5px;font-size:10px}}

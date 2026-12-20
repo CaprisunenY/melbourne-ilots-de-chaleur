@@ -10,7 +10,7 @@ const settings={x:780,y:940,span:1530,pitch:52,bearing:13,mode:'form',month:0,tr
 const RW=3200,RH=2200,R=RW*RH;
 let rb,rq,rm,rs;
 const isLaser=()=>['lidar','treeline','roofline'].includes(settings.mode);
-const isPlan=()=>settings.mode==='archive'||isLaser();
+const isPlan=()=>!settings.raised&&(settings.mode==='archive'||isLaser());
 const laserColors=['#e8e7d5','#b4d7c3','#69afa9','#287684','#23517c','#282752'].map(colourValue);
 function colourValue(hex){const n=parseInt(hex.slice(1),16);return (255<<24)|((n&255)<<16)|(n&65280)|(n>>16)}
 const sky=new Image();sky.src='district.jpg';
@@ -110,7 +110,7 @@ function light(){
 function zoomTo(id,focus=true){
  const s=settings,place=roads[id];if(!place)return;
  s.site=+id;s.spot=null;
- if(focus){s.x=place.x;s.y=place.y+(s.mode==='archive'?0: cLift());s.span= s.mode==='archive'?410:445;s.bearing=s.mode==='archive'?0:17;s.pitch=s.mode==='archive'?0:42}
+ if(focus){s.x=place.x;s.y=place.y+(s.mode==='archive'?0: cLift());s.span= s.mode==='archive'?410:445;s.bearing=isPlan()?0:17;s.pitch=isPlan()?0:42}
  function cLift(){return -37}
 }
 function cameraFor(w,h){
@@ -128,11 +128,11 @@ function frame(canvas,fast=false){
  camera=cameraFor(w,h);
  const {a,b,sin,cos,scale}=camera,sc=scale*k;
  const out=c.createImageData(width,height),px=new Uint32Array(out.data.buffer);
- const extra=s.mode==='moisture',thermalView=s.mode==='heat',trees=s.trees,oi=opt[s.month];
+ const extra=s.mode==='moisture',thermalView=s.mode==='heat'||s.mode==='archive',trees=s.trees,oi=opt[s.month];
  depthIndex=new Int32Array(px.length).fill(-1);
  const laserOn=isLaser(),ll=s.mode==='lidar'?2:s.mode==='treeline'?1:0;
  const ls=ll===2?laserColors:(ll===1?['#e9ead9','#cadd9f','#92c281','#549971','#256f60','#044432']:['#f7ecd9','#e9c29f','#dc9561','#c76036','#96352d','#5f1d2b']).map(colourValue);
- if(!archive)light();
+ if(!archive&&!laserOn)light();
  // Each vertical ray visits the closest visible surface first. Hidden surfaces never overwrite it.
  for(let col=0;col<width;col++){
   const u=(col-width/2)/sc,X=s.x+u*a,Y=s.y+u*b;
@@ -163,6 +163,21 @@ function frame(canvas,fast=false){
   if(d<near-.001)bottom=Math.min(height,Math.ceil(height/2+d*cos*sc));
   for(;d>=limit&&bottom>0;d-=zstep){
    const x=X-b*d,y=Y+a*d;
+   if(laserOn){
+    const floor=Math.round(height/2+d*cos*sc);
+    if(x<400||x>=3400||y<300||y>=2300){bottom=Math.min(bottom,Math.max(0,floor));continue}
+    const q=Math.floor((x-400)/25)+120*Math.floor((y-300)/25),o=q*4;
+    const valid=Study.lidar[o+3]>=50, z=valid?Study.lidar[o+2]:0, v=Study.lidar[o+ll];
+    const top=Math.max(0,Math.floor(height/2+(d*cos-z*sin)*sc));
+    if(top>=bottom)continue;
+    const tint=ls[ll===2?(v>=60?5:v>=30?4:v>=15?3:v>=6?2:v>0?1:0):Math.min(5,Math.floor(v/20))];
+    for(let r=top;r<bottom;r++){
+     const off=r*width+col;
+     px[off]=!valid?((r+col)%8<2?0xff939998:0xfff0f3ef):r===top||z===0?tint:(0xff000000|((tint>>>1)&0x007f7f7f)+((tint>>>3)&0x001f1f1f));
+     depthIndex[off]=N+R+q
+    }
+    bottom=top;continue
+   }
    const isCore=x>=0&&x<W&&y>=0&&y<H;
    if(!isCore&&(x< -2200||x>=4200||y< -1700||y>=2700))continue;
    const j=isCore?at(x,y):((y+1700)>>1)*RW+((x+2200)>>1);
@@ -251,7 +266,7 @@ function frame(canvas,fast=false){
  }
  if(site&&s.labels)title(site.x,site.y,(s.site===11?'A  ':s.site===87?'B  ':'')+site.n.split(' between ')[0].slice(0,31),site.h>30?'#a43321':'#0a6057',true);
  if(s.spot!=null){
-  const p=info(s.spot),[x,y]=camera.project(p.x,p.y,archive?0:(p.roof||(s.trees?p.tree:0)));
+  const p=info(s.spot),[x,y]=camera.project(p.x,p.y,archive?0:laserOn?(p.sample?.[3]>=50?p.sample[2]:0):(p.roof||(s.trees?p.tree:0)));
   c.strokeStyle='#fff';c.lineWidth=5;c.beginPath();c.arc(x,y,8,0,7);c.stroke();c.lineWidth=2;c.strokeStyle='#112d31';c.stroke()
  }
  c.restore();lastDraw=performance.now()

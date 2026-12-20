@@ -17,9 +17,17 @@ function toast(t){
 function note(t){$('takeaway').textContent=t}
 const quick=(num,caption,accent='')=>`<div class="stat ${accent}"><strong>${num}</strong><span>${caption}</span></div>`;
 const story=(title,copy)=>`<div class="call"><b>${title}</b><p>${copy}</p></div>`;
+$('relief').onclick=()=>{
+ if(!City.loaded||![4,9,10].includes(page))return;
+ const prev={...S};S.raised=!S.raised;
+ if(!prev.raised){prev.pitch=0;prev.bearing=0}
+ const dest={...S,pitch:S.raised?(page===9?43:38):0,bearing:S.raised?14:0};
+ S.raised=true;
+ Study.move3(prev,dest,fast=>{if(!fast)S.raised=dest.raised;refresh(fast)},700)
+};
 function rail(n){
- page=n;const q=chapters[n],j=sequence(n);
- $('mini').hidden=true;$('lift').hidden=![5,9].includes(n);$('lift').textContent=n===9?'3D city →':'LiDAR →';
+ page=n;$('tryView').disabled=$('openKey').disabled=[4,5,9,10].includes(n)&&!City.loaded;$('tryResult').textContent='';$('readout').hidden=true;const q=chapters[n],j=sequence(n);
+ $('mini').hidden=false;$('relief').hidden=![4,9,10].includes(n);$('lift').hidden=n!==5;$('lift').textContent=n===9?'3D city →':'LiDAR →';
  $('reason').open=false;$('storyWhy').innerHTML='<p>'+q.why+'</p><span>Report · '+q.ref+'</span>';
  $('scaleName').textContent=q.place;
  $('ticks').innerHTML=order.map((a,i)=>'<i class="'+(i===j?'at':i<j?'done':'')+'"></i>').join('');
@@ -43,7 +51,7 @@ function reset(){
  $('key').hidden=false;$('intro').hidden=false;
  state.selection=null;state.polygon=null;hit=null;currentPark=null;currentSector=null;
  $('opacity').value=100;$('places').checked=true;$('view').value='metro';state.custom=false;
- for(const id of ['scenes','transects','parks','satellite'])$(id).checked=false;
+ for(const id of ['scenes','transects','parks'])$(id).checked=false;$('satellite').checked=true;
  state.swipe=50;resize();
 }
 function go(n,params=null){
@@ -53,6 +61,7 @@ function go(n,params=null){
  const proof=$('proof'),extra=$('extra');
  switch(chapters[n].onChapterEnter){
  case 'metro':
+  $('satellite').checked=false;
   if(document.readyState==='complete'||!state.scale||!activePair()||state.compare!=='lst'||prev!==0||location.hash||state.selection||state.custom){change('lst','lst_jan');fit()}else {updateSwipe(50);draw()}
   proof.innerHTML=`<div class="stats">${quick('41.99°','4 January','warm')}${quick('30.64°','21 February','cool')}</div><p class="fine">Median surface temperature in °C on land seen twice.</p>`;
   extra.innerHTML=`<button class="teaser" data-go="5"><span>Street scale <b>Explore the city in 3D →</b></span></button>`;
@@ -87,7 +96,7 @@ function go(n,params=null){
  case 'archive':case 'model':
   showCity=custom=true;document.body.classList.add('modelOn');
   const fromPair=(prev===4||prev===5),is3=n===5,prior={...S};
-  Object.assign(S,{x:458,y:793,span:750,bearing:0,pitch:0,site:11,spot:null,month:0,trees:true,labels:true,mode:'archive'});
+  Object.assign(S,{raised:false,x:458,y:793,span:750,bearing:0,pitch:0,site:11,spot:null,month:0,trees:true,labels:true,mode:'archive'});
   if(is3)Object.assign(S,{x:525,y:765,span:2290,pitch:51,bearing:14,mode:'form',site:11});
   if(n===10)Object.assign(S,{x:376,y:1092,span:505,site:22});
   if(n===9)Object.assign(S,{x:1900,y:1300,span:3600,mode:'lidar',site:fromPair?prior.site:0});
@@ -100,24 +109,25 @@ function go(n,params=null){
   if(params){
    function num(k,d,a,b){const x=Number(params.get(k));return params.has(k)&&Number.isFinite(x)?Math.max(a,Math.min(x,b)):d}
    S.x=num('x',S.x,-2050,3900);S.y=num('y',S.y,-1570,2580);S.span=num('span',S.span,95,5400);S.bearing=num('bearing',S.bearing,-360,360);S.pitch=num('pitch',S.pitch,0,68);
-   S.month=+!!(+params.get('month'));S.trees=params.get('trees')!=='0';S.labels=params.get('labels')!=='0';
+   S.raised=!is3&&params.get('raised')==='1';S.month=+!!(+params.get('month'));S.trees=params.get('trees')!=='0';S.labels=params.get('labels')!=='0';
    S.spot=params.has('spot')?Math.floor(num('spot',0,0,10889599)):null;
    if(is3&&['form','heat','moisture'].includes(params.get('mode')))S.mode=params.get('mode');
    if(n===9&&['lidar','roofline','treeline'].includes(params.get('mode')))S.mode=params.get('mode');
    if(params.has('site'))S.site=City.roads[+params.get('site')]?+params.get('site'):0
   }
+  if(n===9&&!params?.has('x')&&!params?.has('raised')){S.raised=true;S.pitch=40;S.bearing=10;S.span=3520}
   if(n===9){
    proof.innerHTML='<div class="stats">'+quick('6 km²','2017 survey')+quick('9,524','25 m squares shown')+'</div>';
-   extra.innerHTML='<p class="fine">87,954,471 laser returns · 28 November 2017</p>'+tabs([['all','Six tiles'],['park','Gardens'],['ground','Stadium']],'scan');
+   extra.innerHTML='<p class="fine">87,954,471 laser returns · 28 November 2017</p>'+tabs([['all','Six tiles'],['core','Towers'],['park','Gardens'],['ground','Stadium']],'scan');
    cityTools(false);
    $('cityBar').innerHTML=tabs([['lidar','Height'],['treeline','Trees'],['roofline','Buildings']],'mode');
    note('The survey includes parts of East Melbourne and the sports precinct. Only the coloured grid carries 2017 measurements. The wider city scene combines other surveys.');
-   openCity();break
+   openCity(!params?.has('x'));break
   }
   extra.innerHTML=`<div class="sites streetpair"><button data-street="11"><i>A</i><span>Flinders Street<small>0% canopy</small></span><b>54.8%</b></button><button data-street="87"><i>B</i><span>Swanston Street<small>39% canopy</small></span><b>5.9%</b></button></div><p class="fine">Share in the hottest local decile · 24 Feb 2012</p><select aria-label="Visit another street" id="streetSite"><option value="">More street comparisons…</option>${[11,87,46,82,120,76,22].map((id,i)=>'<option value="'+id+'">'+['A · Flinders Street','B · Swanston Street','C · Batman Avenue','D · Lansdowne Street','E · Princes Bridge','F · Swanston by Bourke','Exception · Southbank Promenade'][i]+'</option>').join('')}</select>`;
   if(n===10)proof.innerHTML='<div class="stats">'+quick('49.4%','Mapped canopy')+quick('45.2%','In hottest tenth','warm')+'</div>';
   $('streetSite').onchange=e=>{if(e.target.value)target(+e.target.value)};
-  if(!is3)note('Across 181 street corridors, canopy cover and median thermal signal had a rank correlation of −0.40. Southbank Promenade shows why canopy alone cannot predict a street’s rank. The archive has no confirmed temperature unit.');
+  if(!is3)note('Across 181 street corridors, canopy cover and median thermal signal had a rank correlation of −0.40. Southbank Promenade shows why canopy alone cannot predict a street’s rank. The archive has no confirmed temperature unit. Tilt projects its ranks onto later building and tree data. Walls carry no thermal measurement.');
   else note('Building heights come from the 2018–23 inventory. Outside the 1 m core, the 2 m model provides geographical context. Satellite imagery marks the limit of municipal coverage.');
   cityTools(is3);
   if(is3)$('extra').insertAdjacentHTML('beforeend',tabs([['bay','Docklands'],['city','CBD'],['loop','River']],'view3'));
@@ -140,7 +150,7 @@ function go(n,params=null){
   if(params.has('swipe')&&Number.isFinite(+params.get('swipe')))updateSwipe(+params.get('swipe'));
   draw()
  }
- changing=false;aside.scrollTop=0;
+ changing=false;aside.scrollTop=0;window.Trail?.sync();
  if(!params)saveAddress();
  Study.fly(n,params?.has('cx'));
 }
@@ -163,8 +173,8 @@ function sceneAt(lon,lat,width){
 }
 function cityTools(is3){
  $('cityBar').hidden=false;$('lensTools').hidden=false;
- $('cityBar').innerHTML=is3?tabs([['form','Shade'],['heat','Heat · 2012'],['moisture','NDMI']],'mode'):'<span class="stamp">24 Feb 2012 · 0.75 m grid</span>';
- $('lensTools').innerHTML=button('+','data-tool="in" aria-label="Zoom in"')+button('−','data-tool="out" aria-label="Zoom out"')+(is3?button('↶','data-tool="left" aria-label="Rotate left"')+button('↷','data-tool="right" aria-label="Rotate right"'):'')+button('⌂','data-tool="reset" aria-label="Reset camera"');
+ $('cityBar').innerHTML=is3?tabs([['form','Shade'],['heat','Heat · 2012'],['moisture','NDMI']],'mode'):tabs([['11','Flinders'],['87','Swanston'],['22','Southbank']],'jumpstreet');
+ $('lensTools').innerHTML=button('+','data-tool="in" aria-label="Zoom in"')+button('−','data-tool="out" aria-label="Zoom out"')+button('↶','data-tool="left" aria-label="Rotate left"')+button('↷','data-tool="right" aria-label="Rotate right"')+button('⌂','data-tool="reset" aria-label="Reset camera"');
  if(is3){
   $('extra').insertAdjacentHTML('beforeend',`<div id="sunset">${tabs([['0','4 Jan'],['1','21 Feb']],'month')}<label><input id="crowns" type="checkbox" ${S.trees?'checked':''}> Trees</label></div><div class="angle"><label for="tilt">Tilt</label><input type="range" min="0" max="68" value="${S.pitch}" id="tilt"><output id="tiltVal"></output></div>`);
   $('tilt').oninput=e=>{S.pitch=+e.target.value;queue(true)};$('tilt').onchange=()=>queue();
@@ -179,9 +189,9 @@ async function openCity(animateIn){
  map.hidden=false;$('canvas').hidden=true;
  try{
   await City.start();if(!showCity||token!==assetToken)return;
-  $('loading').hidden=true;refresh();
+  $('loading').hidden=true;$('openKey').disabled=$('tryView').disabled=false;refresh();
   const to={...S};
-  if(page===5&&animateIn&&!Study.reduced())Study.move3({...to,pitch:14,span:Math.min(3550,to.span*1.5),bearing:to.bearing-17},to,refresh,1260)
+  if((page===5||S.raised)&&animateIn&&!Study.reduced())Study.move3({...to,pitch:14,span:Math.min(3550,to.span*1.5),bearing:to.bearing-17},to,refresh,1260)
  }catch(err){
   if(token===assetToken){$('loading').textContent='Scene unavailable. Use a current browser and keep all atlas files together.';$('loading').hidden=false}
   console.error(err)
@@ -191,6 +201,8 @@ function refresh(fast=false){
  if(!showCity||!City.loaded)return;
  City.frame(map,fast);
  const is3=page===5,scale=City.camera?.scale;
+ if(page!==5){for(const b of document.querySelectorAll('[data-tool=left],[data-tool=right]'))b.hidden=!S.raised;$('relief').textContent=S.raised?'2D plan':'3D tilt';press($('relief'),S.raised)}
+ if(page===4||page===10)$('chapterTitle').textContent='24 Feb 2012 · 0.75 m';
  if(scale){
   const dist=[500,200,100,50,20,10,5].find(m=>scale*m<94)||5;
   $('scale').innerHTML=`${dist} m<span style="width:${Math.round(dist*scale)}px"></span>`
@@ -202,13 +214,14 @@ function refresh(fast=false){
    const z=S.mode==='lidar',tree=S.mode==='treeline',label=z?'90th percentile height':tree?'Vegetation ≥3 m':'Building cover';
    const colors=z?['#e8e7d5','#b4d7c3','#69afa9','#287684','#23517c','#282752']:tree?['#e9ead9','#cadd9f','#92c281','#549971','#256f60','#044432']:['#f7ecd9','#e9c29f','#dc9561','#c76036','#96352d','#5f1d2b'];
    $('chapterTitle').textContent='LiDAR · 2017 · 25 m';
-   $('customLegend').innerHTML='<b>'+label+'</b><div class="steps">'+colors.map((c,i)=>'<span style="border-color:'+c+'">'+(z?['0','>0','6','15','30','60 m+'][i]:['0','20','40','60','80','100%'][i])+'</span>').join('')+'</div><p class="fine">Lower class limits · hatching marks sparse returns.</p>';
+   $('customLegend').innerHTML='<b>'+label+'</b><div class="steps">'+colors.map((c,i)=>'<span style="border-color:'+c+'">'+(z?['0','>0','6','15','30','60 m+'][i]:['0','20','40','60','80','100%'][i])+'</span>').join('')+'</div><p class="fine">Lower class limits · hatching marks sparse returns. In 3D, column height is P90 above ground. Dark sides show geometry.</p>';
    for(const b of document.querySelectorAll('[data-mode]'))press(b,b.dataset.mode===S.mode);
    const v=S.spot!==null?City.info(S.spot).sample:null;
    $('inspector').hidden=false;
    $('inspector').textContent=!v?'Tap a square to read height and both cover fractions.':v[3]<50?'Insufficient laser returns.':'Height P90 · '+v[2]+' m   /   Trees · '+v[1]+'%   /   Buildings · '+v[0]+'%   /   Return coverage · '+v[3]+'%';
    return;
  }
+ for(const b of document.querySelectorAll('[data-jumpstreet]'))press(b,+b.dataset.jumpstreet===S.site);
  const road=City.roads[S.site],spot=S.spot!==null?City.info(S.spot):null;
  $('streetSite').value=S.site||'';
  for(const key of ['street','month','mode'])for(const b of document.querySelectorAll('[data-'+key+']'))b.setAttribute('aria-pressed',String(b.dataset[key]===String(key==='street'?S.site:S[key])));
@@ -246,7 +259,7 @@ function refresh(fast=false){
  }
  e.innerHTML=html||'Select a street, roof or tree to inspect its location.';
  if(is3){
-  $('chapterTitle').textContent=`${Math.round(S.bearing)}° · ${k?time+' · 11:03':m?(S.month?'18 Feb':'4 Jan')+' · 20 m':'2012 · deciles'}`;
+  $('chapterTitle').textContent=`${Math.round(S.bearing)}° · ${k?time+' 2025 · 11:03':m?(S.month?'18 Feb':'4 Jan')+' 2025 · 20 m':'24 Feb 2012 · deciles'}`;
   $('crowns').disabled=!k;
  }
 }
@@ -261,8 +274,8 @@ function tool(k){
  if(!City.loaded)return;
  if(k==='in'||k==='out')S.span=Math.max(95,Math.min(5400,S.span*(k==='in'?.75:1.33333)));
  if(k==='left'||k==='right')S.bearing=(S.bearing+(k==='left'?-15:15))%360;
- if(k==='reset'&&page===9){Object.assign(S,{x:1900,y:1300,span:3600,spot:null,bearing:0});queue();return}
- if(k==='reset'){Object.assign(S,page===5?{x:525,y:765,span:2290,pitch:51,bearing:14}:{x:458,y:793,span:750,bearing:0});S.spot=null;S.site=11}
+ if(k==='reset'&&page===9){Object.assign(S,{x:1900,y:1300,span:S.raised?3520:3600,spot:null,bearing:S.raised?10:0,pitch:S.raised?40:0});queue();return}
+ if(k==='reset'){Object.assign(S,page===5?{x:525,y:765,span:2290,pitch:51,bearing:14}:{x:458,y:793,span:750,bearing:0});S.spot=null;S.site=page===10?22:11;if(page===10)Object.assign(S,{x:376,y:1092,span:505});if(S.raised)Object.assign(S,{pitch:42,bearing:13})}
  queue()
 }
 function select(x,y){
@@ -287,7 +300,7 @@ map.onpointermove=e=>{
  if(!moved&&Math.hypot(dx,dy)<4)return;moved=true;
  fingers.set(e.pointerId,[e.clientX,e.clientY]);
  if(fingers.size>1){const next=gap();if(next>0)S.span=Math.max(95,Math.min(5400,S.span*distance/next));distance=next}
- else if(e.shiftKey&&page===5)S.bearing=Math.round((S.bearing+dx*.5)%360);
+ else if(e.shiftKey&&(page===5||S.raised))S.bearing=Math.round((S.bearing+dx*.5)%360);
  else City.shift(dx,dy);
  queue(true)
 };
@@ -310,7 +323,7 @@ new ResizeObserver(()=>{if(showCity)queue()}).observe(map);
 
 function url(){
  const u=new URLSearchParams({chapter:chapters[page].id});
- if(showCity){for(const k of ['x','y','span','pitch','bearing','mode','month','site','trees','labels','spot']){
+ if(showCity){for(const k of ['x','y','span','pitch','bearing','mode','raised','month','site','trees','labels','spot']){
   const v=S[k];if(v!==null)u.set(k,typeof v==='number'?String(+v.toFixed(2)):typeof v==='boolean'?+v:v)
  }}else if(Lens.active){
   u.set('sat',+$('satellite').checked);u.set('places',+$('places').checked);u.set('opacity',$('opacity').value);u.set('layer',Lens.layer);u.set('area',Lens.area);if(Lens.id!==null)u.set('cell',Lens.id);
@@ -328,9 +341,9 @@ function beforeBase(pair,key,keep){
  if(changing)return;
  if(custom){reset();changing=true;fit();changing=false}
  const old=page;
- const n=key==='parcs_contrastes'||(keep&&currentPark!==null)?2:pair==='local'||['points_chauds','points_chauds_sensibilite','validite','couverture_sa2','qa_jan','qa_fev'].includes(key)?1:0;
+ const n=isCoverageKey(key)&&old===7?7:key==='parcs_contrastes'||(keep&&currentPark!==null)?2:pair==='local'||['points_chauds','points_chauds_sensibilite','validite','couverture_sa2','qa_jan','qa_fev'].includes(key)?1:0;
  if(n!==old||custom||document.body.classList.contains('lensOn')||document.body.classList.contains('modelOn'))rail(n);
- if(n===0&&!['lst',''].includes(pair)||n===1||n===2||!pair){
+ if(n!==7&&(n===0&&!['lst',''].includes(pair)||n===1||n===2||!pair)){
   $('proof').replaceChildren();$('takeaway').textContent='';
   const t=pair?comparisons[pair].label:options.get(key)?.label;
   $('question').textContent=n===2?'Compare park surfaces':isCoverageKey(key)?'Where are the gaps?':t||'Explore Melbourne';
@@ -365,11 +378,11 @@ document.addEventListener('click',e=>{
  if(d.base)showRanks(d.base);
  if(d.area)Lens.fit(d.area);
  if(d.cell){Study.before();Lens.focus(+d.cell);Study.fly(page,false)}
- if(d.street)target(+d.street);
+ if(d.street||d.jumpstreet)target(+(d.street||d.jumpstreet));
  if(d.view3||d.scan){
   if(!City.loaded)return;
-  const [x,y,span,bearing]=({bay:[-1150,646,1670,19],city:[170,348,1350,11],loop:[727,1063,1910,-24],all:[1900,1300,3600,0],park:[1530,550,1090,0],ground:[1900,1120,830,0]})[d.view3||d.scan];
-  if(d.view3)S.site=0;S.spot=null;Study.move3({...S},{...S,x,y,span,bearing},refresh,1050)
+  const [x,y,span,bearing]=({bay:[-1150,646,1670,19],city:[170,348,1350,11],loop:[727,1063,1910,-24],all:[1900,1300,3600,0],park:[1530,550,1090,0],ground:[1900,1120,830,0],core:[693,609,870,S.raised?22:0]})[d.view3||d.scan];
+  if(d.view3)S.site=0;S.spot=null;Study.move3({...S},{...S,x,y,span,bearing,pitch:d.scan&&S.raised?(d.scan==='core'?54:40):S.pitch},refresh,1050)
  }
  if(d.mode){S.mode=d.mode;if(d.mode==='moisture')S.month=1;refresh()}
  if(d.month){S.month=+d.month;refresh()}
@@ -389,7 +402,15 @@ function clearPark(){
  $('premise').textContent='Select a park to compare it with the land 100–300 m beyond its boundary.';
  $('proof').replaceChildren()
 }
-return {go,parkProof,clearPark,get page(){return page},get activeView(){return custom},beforeBase,restore,url,toast}
+function switchSurface(key){
+ changing=true;
+ try{change(key,'',true)}finally{changing=false}
+ const q=chapters[0];
+ $('question').textContent=key==='local'?'Warmer than what?':key==='ndvi'?'Where is it green?':q.title;
+ $('premise').textContent=key==='local'?'Compare built surfaces with rural vegetation matched by elevation and distance to the coast. The same rural reference applies on each side of the divider.':key==='ndvi'?'Use the divider to compare vegetation on both dates. Then return to Surface without moving the map. Do the greenest patches coincide with cooler surfaces?':q.description;
+ $('proof').innerHTML=key==='local'?'<div class="stats">'+quick('+2.79°','Jan · mixed rural','warm')+quick('+1.16°','Feb · mixed rural','warm')+'</div>':key==='ndvi'?'<p class="fine">Landsat 9 · higher NDVI indicates a stronger vegetation signal. Water and bare surfaces can also have low values.</p>':'<div class="stats">'+quick('41.99°','4 January','warm')+quick('30.64°','21 February','cool')+'</div><p class="fine">Median surface temperature in °C on land seen twice.</p>';
+}
+return {go,switchSurface,parkProof,clearPark,get page(){return page},get activeView(){return custom},beforeBase,restore,url,toast}
 })();
 if(!Journey.restore(location.hash)){
  if(location.hash.includes('layer=')){Journey.go(0,new URLSearchParams());linkState(location.hash)}

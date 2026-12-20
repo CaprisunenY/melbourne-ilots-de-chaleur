@@ -100,16 +100,24 @@ function label(x,y,t,col){
  ctx.fillStyle='white';ctx.textAlign='center';ctx.fillText(t,l+w/2,top+16);
  ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=2;ctx.stroke();ctx.restore()
 }
+function context(){
+ const bg=image('district','jpg');
+ if(!bg)return;
+ const [x0,y0]=screen(...corners[0]),[x1,y1]=screen(...corners[1]),[x2,y2]=screen(...corners[2]);
+ ctx.save();ctx.globalAlpha=.72;ctx.transform(x1-x0,y1-y0,x2-x0,y2-y0,x0,y0);ctx.drawImage(bg,-5/17,-.6,27/17,2.2);ctx.restore()
+}
 function render(){
  if(!active)return;
  const w=state.w,h=state.h,scale=state.scale,split=state.swipe*w/100;
- ctx.fillStyle='#c2d2db';ctx.fillRect(0,0,w,h);
+ ctx.fillStyle='#c9d8da';ctx.fillRect(0,0,w,h);
+ const relief=image('terrain','jpg');
+ if(relief){ const [a,b,c,d]=data.extent;ctx.drawImage(relief,...screen(a,d),(c-a)*scale,(d-b)*scale)}
+ window.Trail?.locate();
  const bg=image('district','jpg');
  if(bg&&element('satellite').checked){
   const [west,south,east,north]=data.extent,regional=image('satellite','jpg');
   if(regional){ctx.save();ctx.globalAlpha=.36;ctx.drawImage(regional,...screen(west,north),(east-west)*scale,(north-south)*scale);ctx.restore()}
-  const [x0,y0]=screen(...corners[0]),[x1,y1]=screen(...corners[1]),[x2,y2]=screen(...corners[2]);
-  ctx.save();ctx.globalAlpha=.60;ctx.transform(x1-x0,y1-y0,x2-x0,y2-y0,x0,y0);ctx.drawImage(bg,-5/17,-.6,27/17,2.2);ctx.restore()
+  context()
  }
  const x0=w/2-state.x*scale,y0=h/2+state.y*scale;
  ctx.globalAlpha=Number(element('opacity').value)/100*.92;
@@ -129,7 +137,7 @@ function render(){
  if(element('places').checked){
   if(where==='both'&&state.w>620){
    for(const [j,l] of [[13036,'INNER WEST'],[6630,'CENTRAL MELBOURNE']]){
-    const [x,y]=screen(A[j],B[j]);ctx.save();ctx.fillStyle='#142d42';ctx.font='bold 11px Arial';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#ffffffbd';ctx.strokeText(l,x,y);ctx.fillText(l,x,y);ctx.restore()
+    const [x,y]=screen(A[j],B[j]);ctx.save();ctx.fillStyle='#143137d9';ctx.font='700 11px Manrope,Arial';ctx.textAlign='center';const w=ctx.measureText(l).width+14;ctx.beginPath();ctx.roundRect(x-w/2,y-14,w,22,5);ctx.fill();ctx.fillStyle='white';ctx.fillText(l,x,y);ctx.restore()
    }
   }
   for(const [i,t,c] of [[1931,'A  Maribyrnong','#aa3a22'],[11363,'B  Botanic Gardens','#106157']]){
@@ -176,5 +184,5 @@ function focus(i){
  state.y-=(i===1931?.11:.025)*state.h/state.scale;
  update();render()
 }
-return {select,fit,pick,render,focus,updateDivider,metrics,get cells(){prepare();return cells},get paired(){return paired},get active(){return active},off(){active=false;element('swipe').setAttribute('aria-label','Share showing 4 January');element('show-jan').setAttribute('aria-label','Show 4 January only');element('show-feb').setAttribute('aria-label','Show 21 February only')},get layer(){return layer},get area(){return where},get id(){return id}}
+return {context,select,fit,pick,render,focus,updateDivider,metrics,get cells(){prepare();return cells},get paired(){return paired},get active(){return active},off(){active=false;element('swipe').setAttribute('aria-label','Share showing 4 January');element('show-jan').setAttribute('aria-label','Show 4 January only');element('show-feb').setAttribute('aria-label','Show 21 February only')},get layer(){return layer},get area(){return where},get id(){return id}}
 })();

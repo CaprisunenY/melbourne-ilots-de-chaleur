@@ -5,19 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Melbourne in Heat · An urban climate atlas — Celyan Galy</title>
 <meta name="description" content="Compare Landsat 9 land surface temperatures across Greater Melbourne on 4 January and 21 February 2025. Explore parks, vegetation and data coverage.">
-<link rel="stylesheet" href="carte.css?v=journey1">
+<link rel="stylesheet" href="carte.css?v=field7">
 <link rel="preload" href="lst_jan.png" as="image"><link rel="preload" href="lst_fev.png" as="image"><link rel="preload" href="validite.png" as="image">
 <script defer src="melbourne-data.js"></script>
 <script defer src="melbourne-synthese.js"></script>
 <script defer src="hotspot-sensitivity.js"></script>
-<script defer src="carte.js?v=survey4"></script>
-<link rel="stylesheet" href="journey.css?v=4">
-<link rel="stylesheet" href="atlas.css">
+<script defer src="carte.js?v=field7"></script>
+<link rel="stylesheet" href="journey.css?v=field7">
+<link rel="stylesheet" href="atlas.css?v=field7">
+<link rel="stylesheet" href="frame.css?v=field7">
 <script defer src="central.js"></script><script defer src="west.js"></script>
-<script defer src="observations.js"></script><script defer src="field.js"></script><script defer src="places.js"></script><script defer src="city.js?v=4"></script>
-<script defer src="evidence.js?v=4"></script><script defer src="journey.js?v=4"></script>
+<script defer src="observations.js"></script><script defer src="field.js?v=field7"></script><script defer src="places.js"></script><script defer src="city.js?v=field7"></script>
+<script defer src="evidence.js?v=field7"></script><script defer src="journey.js?v=field7"></script><script defer src="route.js?v=field7"></script>
 </head>
 <body>
+<div id="atlasApp">
 <header>
 <button class="signature" id="start" title="Start the story"><svg viewBox="0 0 46 46" aria-hidden="true"><defs><linearGradient id="sunrise" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#ffab31"/><stop offset="1" stop-color="#fc4126"/></linearGradient></defs><circle cx="23" cy="23" r="22.5" fill="url(#sunrise)"/><path d="M7 29q8-2 10-11t11-9M8 34q12-2 15-13t12-9M12 38q12-1 16-13t11-8M20 40q9-2 13-12t7-5" stroke="white" stroke-width="2.1"/></svg><span>Melbourne <em>Heat</em><small>URBAN CLIMATE ATLAS</small></span></button>
 <nav id="chapters" aria-label="Story chapters"></nav>
@@ -27,7 +29,7 @@
 </header>
 <main>
  <div class="rail"><aside aria-label="Story and measurements" tabindex="-1">
-<div class="routeHead"><div id="ticks"></div><div id="scaleName"></div></div><section class="storytop"><div class="kicker" id="counter"></div><h1 id="question"></h1><p id="premise"></p><details id="reason"><summary>How to read this view</summary><div id="storyWhy"></div></details><div id="proof"></div></section>
+<div class="routeHead"><div id="ticks" aria-label="Journey progress"></div><div id="scaleName"></div></div><section class="storytop"><div class="kicker" id="counter"></div><h1 id="question"></h1><p id="premise"></p><div class="testrow"><button id="tryView" type="button"></button><span id="tryResult" role="status"></span></div><details id="reason"><summary>Evidence and limits</summary><div id="storyWhy"></div></details><div id="proof"></div></section>
 <div id="extra"></div><div id="customLegend"></div>
 <div class="legacy">
    <div id="intro">
@@ -76,18 +78,20 @@
 </aside>
 <div id="journey"><button aria-label="Previous chapter" id="prev">←</button><button id="next"></button></div>
 </div>
- <section id="map" aria-label="Interactive map of Greater Melbourne">
+ <div class="stage">
+<div id="workbar" role="group" aria-label="Map controls">
+<div id="flatBar" aria-label="Map view"></div><div id="cityBar" hidden></div>
+<button type="button" id="relief" hidden>3D</button><button id="lift" hidden></button>
+<button type="button" id="openKey" aria-label="Map legend" aria-haspopup="dialog" title="Map legend"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h10M11 12h10M11 19h10"/><path stroke="#df5b21" stroke-width="4" d="M4 5h1"/><path stroke="#b28b35" stroke-width="4" d="M4 12h1"/><path stroke="#247590" stroke-width="4" d="M4 19h1"/></svg><span>Legend</span></button>
+<div class="timebar"><div id="chapterTitle"></div><div class="dates"><span id="swipe-left-label"><i></i>4 January 2025</span><span id="swipe-right-label"><i></i>21 February 2025</span></div></div></div>
+<section id="map" aria-label="Interactive map of Greater Melbourne">
    <canvas id="canvas" tabindex="0" aria-label="Map. Use the arrow keys to pan, plus and minus to zoom, and Enter to inspect the centre."></canvas>
    <canvas id="model" hidden tabindex="0" aria-label="Central Melbourne. Drag to move, use arrow keys to pan, Q and E to rotate and plus or minus to zoom."></canvas>
 <div id="loading" hidden role="status">Preparing the central survey…</div>
 <canvas id="outgoing" aria-hidden="true"></canvas>
 <button id="mini" aria-label="Reset camera. The dot shows your position within central Melbourne." hidden><span id="locatorDot"></span><b>Yarra · CBD</b></button>
-<button id="lift" hidden></button>
-<div id="cityBar" hidden></div>
 <div id="lensTools" hidden></div>
 <div id="readout" role="status" hidden></div>
-<div id="chapterTitle"></div>
-<div class="dates"><span id="swipe-left-label"><i></i>4 January 2025</span><span id="swipe-right-label"><i></i>21 February 2025</span></div>
    <div id="handle" aria-hidden="true"><span><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></svg></span></div>
    <div class="map-tools">
      <div class="north" title="True north">N<svg viewBox="0 0 20 22"><path d="M10 1 2 20l8-5 8 5z"/><path d="M10 1v14l-8 5z" fill="currentColor"/></svg></div>
@@ -111,7 +115,10 @@
    <div id="scale"></div><div id="scene-key" hidden><i></i>4 Jan <i></i>21 Feb</div>
    <p id="map-message" role="status" hidden></p>
  </section>
+</div>
 </main>
+</div>
+<dialog id="mapKey" aria-labelledby="keyName"><div class="dialogtop"><h2 id="keyName">Map legend</h2><button class="close" aria-label="Close legend">×</button></div><div id="keyCopy"></div><p id="keySource"></p></dialog>
 <dialog id="indexDialog"><div class="dialogtop"><h2>Follow the investigation</h2><button class="close" aria-label="Close">×</button></div><p>Does vegetation explain where Melbourne’s surfaces stay hot?</p><div id="indexList"></div></dialog>
 <dialog id="layers" aria-labelledby="layers-title">
  <div class="dialogtop"><h2 id="layers-title">Layers and display</h2><button class="close" aria-label="Close">×</button></div>

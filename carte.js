@@ -243,18 +243,23 @@ function draw() {
   if (!state.scale) return;
   const [w, s, e, n] = data.extent;
   ctx.clearRect(0, 0, state.w, state.h);
-  ctx.fillStyle = '#d7e4eb';
+  ctx.fillStyle = '#c9d8da';
   ctx.fillRect(0, 0, state.w, state.h);
-  gridlines();
+
   const [x, y] = screen(w, n);
   const dw = (e - w) * state.scale;
   const dh = (n - s) * state.scale;
+  const terrain=image('terrain','jpg');
+  if(terrain)ctx.drawImage(terrain,x,y,dw,dh);
+  const cityZoom=state.scale>.012;
   if (element('satellite').checked || layer.value === 'satellite') {
     const sat = image('satellite', 'jpg');
-    if (sat){ctx.save();ctx.globalAlpha=layer.value==='satellite'?1:.45;ctx.drawImage(sat,x,y,dw,dh);ctx.restore()}
+    if(sat){ctx.save();ctx.globalAlpha=layer.value==='satellite'?1:cityZoom?.32:.15;ctx.drawImage(sat,x,y,dw,dh);ctx.restore()}
+    if(cityZoom && layer.value!=='satellite' && window.Lens)Lens.context();
+
   }
   if(layer.value==='parcs_contrastes' && state.scale>.012 && element('places').checked){
-    ctx.save();ctx.lineWidth=1;ctx.strokeStyle='#7d96947d';ctx.fillStyle='#fffcf67a';
+    ctx.save();ctx.lineWidth=1;ctx.strokeStyle='#7d96947d';ctx.fillStyle='#fffcf61f';
     for (const [g] of synthesis.sectors){path(g);ctx.fill('evenodd');ctx.stroke()}
     ctx.restore()
   }
@@ -326,7 +331,7 @@ function draw() {
     }
   }
   names();
-  if (currentPark!==null && layer.value==='parcs_contrastes' && state.polygon) parkMarker();
+  if (currentPark!==null && state.polygon) parkMarker();
   if (state.selection) {
     const [sx, sy] = screen(...state.selection);
     ctx.beginPath();
@@ -340,6 +345,7 @@ function draw() {
     ctx.strokeStyle = '#173344';
     ctx.stroke();
   }
+  window.Trail?.locate();
   const cosine = 1 / Math.cosh(state.y / radius);
   const km = [50, 20, 10, 5, 2, 1, 0.5, 0.2, 0.1, 0.05, 0.02].find(k => k * 1000 * state.scale / cosine < (state.w<620?72:105)) || 0.1;
   element('scale').innerHTML = `${km < 1 ? `${km * 1000} m` : `${km} km`}<span style="width:${Math.round(km * 1000 * state.scale / cosine)}px"></span>`;
@@ -565,7 +571,7 @@ function drawRaster(key,x,y,w,h){
   ctx.save();
   ctx.imageSmoothingEnabled=false;ctx.globalAlpha=1;
   if(land)stripes(land,im,x,y,w,h);
-  ctx.globalAlpha=Number(element('opacity').value)/100;
+  ctx.globalAlpha=Number(element('opacity').value)/100*(element('satellite').checked&&['validite','qa_jan','qa_fev'].includes(key)?.75:1);
   ctx.drawImage(im,x,y,w,h);
   ctx.globalAlpha=1;
   if(key==='validite'||key==='points_chauds')stripes(image('hachure_'+key,'png'),null,x,y,w,h);
@@ -621,25 +627,27 @@ function parkMarker(){
 function names(){
   if(!element('places').checked)return;
   const compact=state.w<620||state.h<450;
-  const used=[],limit=compact?5:12;
+  const used=[],limit=compact?4:9;
   const sx=state.w*state.swipe/100;
   ctx.save();ctx.textBaseline='middle';ctx.lineJoin='round';
   for(let i=0;i<anchors.length;i++){
     if(used.length>=limit)break;
     const [pt,name]=anchors[i],[x,y]=screen(...pt);
     if(x<12||x>state.w-12||y<(compact?42:62)||y>state.h-(compact?45:61))continue;
-    ctx.font=(i?'600 ':'bold ')+(compact?(i?11:13):(i?13:17))+'px "Segoe UI", Arial';
+    ctx.font='700 '+(compact?10:i?11.8:13.6)+'px Manrope,Arial';
     const width=ctx.measureText(name).width, left=x+width+22>state.w||(activePair()&&x<sx&&x+width+13>sx);
     const start=left?x-8-width:x+8,end=start+width;
-    if(start<4||end>state.w-4||end>state.w-64&&y<310||used.some(([a,b,c])=>Math.abs(c-y)<(compact?26:37)&&start<b+18&&a<end+18))continue;
+    if(currentPark!==null&&Math.abs(x-state.w/2)<135&&Math.abs(y-state.h*.36)<95)continue;
+    if(start<9||end>state.w-9||end>state.w-64&&y<310||used.some(([a,b,c])=>Math.abs(c-y)<(compact?26:37)&&start<b+18&&a<end+18))continue;
     if(i&&activePair()&&Math.abs(x-sx)<26&&Math.abs(y-state.h*.43)<32)continue;
     ctx.strokeStyle='#fffef4';ctx.lineWidth=compact?2.8:3.5;ctx.fillStyle='#182f32';
     ctx.beginPath();ctx.arc(x,y,i?2.4:3.7,0,2*Math.PI);ctx.stroke();ctx.fill();
-    ctx.strokeText(name,start,y);ctx.fillText(name,start,y);used.push([start,end,y])
+    ctx.fillStyle=i?'#143137d9':'#162e47';ctx.beginPath();ctx.roundRect(start-5,y-(compact?9:11),width+10,compact?18:22,5);ctx.fill();
+    ctx.fillStyle='#fff';ctx.fillText(name,start,y+.4);used.push([start,end,y])
   }
   const [bx,by]=screen(...project(144.86,-38.13));
-  if(!element('satellite').checked&&layer.value!=='satellite'&&state.scale>.0027&&state.scale<.018&&bx>65&&bx<state.w-66&&by>80&&by<state.h-60){
-    ctx.font='italic 15px Georgia';ctx.fillStyle='#426b74';ctx.textAlign='center';ctx.fillText('Port Phillip',bx,by)
+  if(layer.value!=='satellite'&&state.scale>.0027&&state.scale<.018&&bx>65&&bx<state.w-66&&by>80&&by<state.h-60){
+    ctx.font='italic 15px Georgia';ctx.fillStyle='#edf8ff';ctx.textAlign='center';ctx.fillText('Port Phillip',bx,by)
   }
   ctx.restore()
 }
