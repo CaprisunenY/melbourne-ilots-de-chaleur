@@ -239,6 +239,7 @@ function featureAt(key, x, y) {
 }
 
 function draw() {
+  if(window.Lens?.active)return Lens.render();
   if (!state.scale) return;
   const [w, s, e, n] = data.extent;
   ctx.clearRect(0, 0, state.w, state.h);
@@ -408,7 +409,7 @@ function resize() {
 function zoom(px, py, factor) {
   state.custom=true;
   const [x, y] = ground(px, py);
-  state.scale = Math.max(state.floor, Math.min(state.scale * factor, .45));
+  state.scale = Math.max(state.floor, Math.min(state.scale * factor, window.Lens?.active?1.7:.45));
   state.x = x - (px - state.w / 2) / state.scale;
   state.y = y + (py - state.h / 2) / state.scale;
   draw();
@@ -499,6 +500,7 @@ function identify(px, py) {
 }
 
 function buildShareURL() {
+  if(window.Journey?.activeView)return Journey.url();
   const params = new URLSearchParams();
   params.set('layer', layer.value);
   params.set('compare', state.compare || '');
@@ -672,7 +674,7 @@ function controls(){
   const left=element('swipe-left-label'),right=element('swipe-right-label');
   left.parentElement.classList.toggle('single',!pair);
   left.innerHTML=pair?'<i></i>4 January 2025':key.endsWith('_jan')||key==='satellite'?'4 January 2025':key.endsWith('_fev')?'21 February 2025':'4 January and 21 February 2025';
-  right.hidden=!pair;
+  right.innerHTML='<i></i>21 February 2025';right.hidden=!pair;
   element('scene-key').hidden=!element('scenes').checked;
   element('percent').value=element('opacity').value+'%';
   updateSwipe(state.swipe);
@@ -684,6 +686,7 @@ function updateSwipe(v){
   element('swipe-right-label').classList.toggle('inactive',!!activePair()&&state.swipe===100);
   element('handle').style.left=state.swipe+'%';
   element('swipe').value=pct;element('swipe-value').value=pct+'%';
+  if(window.Lens?.active){Lens.updateDivider();return}
   element('swipe').setAttribute('aria-valuetext','4 January on the left '+pct+'%, 21 February on the right '+(100-pct)+'%')
 }
 function legend(){
@@ -732,6 +735,7 @@ function readPark(index){
   const [geometry,p]=synthesis.parks[index];
   state.polygon=geometry;state.selection=null;
   const diffs=['jan','fev'].map(t=>p['interieur_'+t+'_c']-p['couronne_'+t+'_c']);
+  window.Journey?.parkProof(p,diffs);
   const rows=p.classe===0?[]:[['Park (°C)',p.interieur_jan_c,p.interieur_fev_c,2],['Ring (°C)',p.couronne_jan_c,p.couronne_fev_c,2],['Difference (°C)',...diffs,2]];
   addDetail(p.nom,fmt(p.surface_ha)+' ha · '+(p.classe===0?'Insufficient coverage.':'Park minus the 100–300 m urban ring.')+' Coverage on both dates was '+fmt(p.couverture_int_pct)+'% inside the park and '+fmt(p.couverture_cour_pct)+'% in the ring.',rows);
   element('chart').hidden=true;element('clear').hidden=false
@@ -743,7 +747,9 @@ function reveal(){
     aside.scrollTop+=element('reading').getBoundingClientRect().bottom-aside.getBoundingClientRect().bottom+10
 }
 function inspectAt(x,y){
+  if(window.Lens?.active)return Lens.pick(x,y);
   const key=layer.value;
+  if(currentPark!==null)Journey.clearPark();
   currentPark=null;currentSector=null;
   resetSelection();
   if(key==='parcs_contrastes'||isCoverage()){
@@ -783,6 +789,7 @@ function chooseArea(index,park,move){
   element('clear').hidden=false;element('chart').hidden=true;controls();draw();reveal()
 }
 function change(pair,key,keep=false){
+  if(window.Journey)Journey.beforeBase(pair,key,keep);
   const p=currentPark,s=currentSector,previous=hit,prevType=!!activePair();
   state.compare=Object.hasOwn(comparisons,pair)?pair:'';
   layer.value=activePair()?activePair().keys[0]:key;
@@ -795,15 +802,18 @@ function change(pair,key,keep=false){
   draw()
 }
 function linkState(raw){
+  if(window.Journey?.restore(raw))return true;
   const u=new URLSearchParams(raw.replace(/^.*?#/,''));
   if(!['layer','compare'].some(k=>u.has(k)))return false;
   const pair=Object.hasOwn(comparisons,u.get('compare'))?u.get('compare'):'';
   const key=u.get('layer')||'points_chauds';
   if(!pair&&!options.has(key)&&key!=='satellite')return false;
+  if(window.Journey?.activeView)Journey.go(0);
   const num=(k,fallback)=>u.has(k)&&u.get(k)!==''&&Number.isFinite(+u.get(k))?+u.get(k):fallback;
   for(const name of ['satellite','parks','transects','scenes','places'])
     element(name).checked=u.has(name)?u.get(name)==='1':name==='satellite'||name==='places';
   element('opacity').value=Math.min(100,Math.max(0,num('opacity',84)));
+  if(u.has('sat'))element('satellite').checked=u.get('sat')==='1';
   const view=element('view');
   view.value=Array.from(view.options).some(o=>o.value===u.get('view'))?u.get('view'):'metro';
   state.swipe=num('swipe',50);
@@ -847,16 +857,16 @@ element('coverage').onclick=element('common').onclick=()=>{change('','validite')
 element('contrast').onclick=()=>change('','parcs_contrastes',true);
 element('vegetation').onclick=()=>change('ndvi','ndvi_jan',true);
 element('park-lst').onclick=()=>change('lst','lst_jan',true);
-element('clear').onclick=()=>{currentPark=null;currentSector=null;resetSelection();controls();draw();document.querySelector('aside').scrollTop=0};
+element('clear').onclick=()=>{if(currentPark!==null)Journey.clearPark();currentPark=null;currentSector=null;resetSelection();controls();draw();document.querySelector('aside').scrollTop=0};
 document.querySelectorAll('[data-pair]').forEach(b=>b.onclick=()=>change(b.dataset.pair,'',true));
 document.querySelectorAll('[data-cover]').forEach(b=>b.onclick=()=>change('',b.dataset.cover,true));
 parkList.onchange=()=>{if(parkList.value!=='')chooseArea(+parkList.value,true,true);else element('clear').click()};
 sectorList.onchange=()=>{if(sectorList.value!=='')chooseArea(+sectorList.value,false,true);else element('clear').click()};
 layer.onchange=()=>change('',layer.value);
 element('compare').onchange=e=>change(e.target.value,layer.value);
-element('view').onchange=resetCamera;
-element('home').onclick=()=>{element('view').value='metro';resetCamera()};
-for(const id of ['satellite','parks','transects','scenes','places'])element(id).onchange=()=>{controls();draw()};
+element('view').onchange=()=>{if(window.Lens?.active){Lens.fit(element('view').value);return}resetCamera()};
+element('home').onclick=()=>{if(window.Lens?.active)return Lens.fit('both');element('view').value='metro';resetCamera()};
+for(const id of ['satellite','parks','transects','scenes','places'])element(id).onchange=()=>{if(!window.Lens?.active)controls();draw()};
 element('opacity').oninput=e=>{element('percent').value=e.target.value+'%';draw()};
 element('swipe').oninput=e=>moveTo(+e.target.value);
 element('balance').onclick=()=>moveTo(50);
@@ -877,7 +887,7 @@ canvas.addEventListener('pointerdown',e=>{
   canvas.setPointerCapture(e.pointerId);
   const [x,y]=locationOf(e);touches.set(e.pointerId,[x,y]);
   if(touches.size>1){drag={pinch:pinch()};return}
-  const sw=!!activePair()&&Math.abs(x-state.w*state.swipe/100)<(Math.abs(y-state.h*.43)<28?26:14);
+  const sw=(window.Lens?.active?Lens.paired:!!activePair())&&Math.abs(x-state.w*state.swipe/100)<(Math.abs(y-state.h*.43)<28?26:14);
   drag={id:e.pointerId,x,y,sw,moved:false}
 });
 canvas.addEventListener('pointermove',e=>{
@@ -901,7 +911,7 @@ function endGesture(e){
     if(last.moved&&last.sw)moveTo(x*100/state.w);
     else if(!last.moved){
       const xy=ground(x,y);
-      if(currentPark!==null&&state.compare){
+      if(currentPark!==null&&state.compare&&!window.Lens?.active){
         const found=featureAt('parcs_contrastes',...xy);
         if(found){chooseArea(synthesis.parks.indexOf(found),true,false);return}
       }
@@ -924,9 +934,6 @@ canvas.addEventListener('keydown',e=>{
 element('common').querySelector('b').textContent=fmt(data.common)+'%';
 layer.value='lst_jan';state.compare='lst';
 resize();
-if(!linkState(location.hash))change('lst','lst_jan');
+change('lst','lst_jan');
 new ResizeObserver(resize).observe(element('map'));
 
-element('radar').addEventListener('click', () => {
-  try { sessionStorage.setItem('atlasView', new URL(buildShareURL()).hash); } catch {}
-});

@@ -3,39 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Greater Melbourne · Urban Climate Atlas — Celyan Galy</title>
+<title>Melbourne in Heat · An urban climate atlas — Celyan Galy</title>
 <meta name="description" content="Compare Landsat 9 land surface temperatures across Greater Melbourne on 4 January and 21 February 2025. Explore parks, vegetation and data coverage.">
-<link rel="stylesheet" href="carte.css?v=en2">
+<link rel="stylesheet" href="carte.css?v=journey1">
 <link rel="preload" href="lst_jan.png" as="image"><link rel="preload" href="lst_fev.png" as="image"><link rel="preload" href="validite.png" as="image">
 <script defer src="melbourne-data.js"></script>
 <script defer src="melbourne-synthese.js"></script>
 <script defer src="hotspot-sensitivity.js"></script>
-<script defer src="carte.js?v=en2"></script>
+<script defer src="carte.js?v=journey1"></script>
+<link rel="stylesheet" href="journey.css?v=1">
+<script defer src="central.js"></script><script defer src="west.js"></script>
+<script defer src="places.js"></script><script defer src="city.js"></script>
+<script defer src="evidence.js?v=3"></script><script defer src="journey.js"></script>
 </head>
 <body>
 <header>
-  <div class="brand">
-    <svg viewBox="0 0 42 38" class="sun" aria-hidden="true"><path fill="#d8542c" stroke="none" d="M2 21a19 19 0 0 1 38 0Z"/><path stroke-width="2.6" d="M1 24.7H41M4 29.5H38M9 34.3H33"/></svg>
-    <div><strong>Urban Climate Atlas</strong><small>Victoria · Australia</small></div>
-    <span>Greater Melbourne<small>Landsat 9 · Summer 2025</small></span>
-  </div>
-  <nav aria-label="Explore the atlas">
-    <button id="dates" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 2v20M8 5H3v14h5m8-14h5v14h-5M8 10l-2 2 2 2m8-4 2 2-2 2"/></svg>Compare</button>
-    <button id="gardens"><svg viewBox="0 0 24 24"><path d="M5 18C0 7 11 6 21 3c0 12-4 19-16 15zm-2 3L15 10"/></svg>Parks<span> and vegetation</span></button>
-    <button id="coverage"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9l6-6M3 15 15 3M4 20 20 4m-9 10 5 5 5-6"/></svg>Coverage</button>
-    <button id="settings"><svg viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zm0 5 10 5 10-5M2 17l10 5 10-5"/></svg>Layers</button>
-  </nav>
-  <div class="tools">
-    <a id="radar" href="evidence.html" aria-label="Sentinel-1 radar and surface heat"><span>Sentinel-1 </span>Radar →</a>
-    <button id="info" aria-label="Methods, help and sources" title="Methods, help and sources"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg></button>
+<button class="signature" id="start" title="Start the story"><svg viewBox="0 0 52 41" width="50" height="40" aria-hidden="true"><circle cx="23" cy="21" r="18" fill="#ff8758"/><path d="M1 33V21h7v4h4V13h4v11h3V6h5v19h4V16h5v9h5V12h3v14h8v8Z" fill="#133233"/><path d="M3 32q12-4 22 0t23 0M6 37q9-4 19 0t19 0" fill="none" stroke="#f8efdc" stroke-width="1.7"/></svg><span>Melbourne <em>in Heat</em><small>URBAN CLIMATE ATLAS</small></span></button>
+<nav id="chapters" aria-label="Story chapters"></nav>
+<div class="tools"><button id="contents" aria-label="Open story contents" title="Contents">Chapters</button><button id="info" aria-label="Methods, help and sources" title="Methods, help and sources"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg></button>
     <button id="share" aria-label="Share this view"><svg viewBox="0 0 24 24"><path d="M9 8V7a5 5 0 0 1 5-5h1a5 5 0 0 1 0 10h-1M15 16v1a5 5 0 0 1-5 5H9A5 5 0 0 1 9 12h1m-2 4 8-8" transform="rotate(18 12 12)"/></svg><span>Share</span></button>
   </div>
 </header>
 <main>
- <aside aria-label="Legend and analysis">
+ <div class="rail"><aside aria-label="Story and measurements" tabindex="-1">
+<section class="storytop"><div class="kicker" id="counter"></div><h1 id="question"></h1><p id="premise"></p><div id="proof"></div></section>
+<div id="extra"></div><div id="customLegend"></div>
+<div class="legacy">
    <div id="intro">
      <div class="eyebrow">Summer 2025 <i></i> Landsat 9</div>
-     <h1>Greater Melbourne</h1>
+     
      <p id="lead">Landsat 9 measures land surface temperature. Air temperature can differ.</p>
    </div>
    <div id="key">
@@ -72,17 +68,35 @@
      <button id="common"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="7"/><circle cx="15" cy="12" r="7"/></svg><span><b>59.5%</b> of land observed on both dates</span><span aria-hidden="true">→</span></button>
      <footer><b>Celyan Galy</b> · M1 GMS · Aix-Marseille University<br><a href="sources.html" target="_blank" rel="noopener">Sources and credits</a> <span>· Landsat 9 · Copernicus</span></footer>
    </div>
- </aside>
+ </div>
+<section id="inspector" hidden aria-live="polite"></section>
+<div id="takeaway"></div>
+<div class="signatureline">Celyan Galy · M1 GMS · Aix-Marseille University<br><a href="sources.html" target="_blank" rel="noopener">Data and methods</a></div>
+</aside>
+<div id="journey"><button aria-label="Previous chapter" id="prev">←</button><button id="next"></button></div>
+</div>
  <section id="map" aria-label="Interactive map of Greater Melbourne">
    <canvas id="canvas" tabindex="0" aria-label="Map. Use the arrow keys to pan, plus and minus to zoom, and Enter to inspect the centre."></canvas>
-   <div class="dates"><span id="swipe-left-label"><i></i>4 January 2025</span><span id="swipe-right-label"><i></i>21 February 2025</span></div>
+   <canvas id="model" hidden tabindex="0" aria-label="Central Melbourne. Drag to move, use arrow keys to pan, Q and E to rotate and plus or minus to zoom."></canvas>
+<div id="loading" hidden role="status">Preparing the central survey…</div>
+<div id="cityBar" hidden></div>
+<div id="lensTools" hidden></div>
+<div id="readout" role="status" hidden></div>
+<div id="chapterTitle"></div>
+<div class="dates"><span id="swipe-left-label"><i></i>4 January 2025</span><span id="swipe-right-label"><i></i>21 February 2025</span></div>
    <div id="handle" aria-hidden="true"><span><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></svg></span></div>
    <div class="map-tools">
      <div class="north" title="True north">N<svg viewBox="0 0 20 22"><path d="M10 1 2 20l8-5 8 5z"/><path d="M10 1v14l-8 5z" fill="currentColor"/></svg></div>
      <div class="zoom"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button></div>
      <button id="home" aria-label="Return to the Greater Melbourne overview" title="Overview"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/><circle cx="12" cy="12" r="3"/></svg></button>
    </div>
-   <div class="locator"><svg viewBox="0 0 24 24"><path d="M19 10q0 4-7 12Q5 14 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+   <div id="mapJump"><div id="shortcuts">
+    <button id="dates" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 2v20M8 5H3v14h5m8-14h5v14h-5M8 10l-2 2 2 2m8-4 2 2-2 2"/></svg>Dates</button>
+    <button id="gardens"><svg viewBox="0 0 24 24"><path d="M5 18C0 7 11 6 21 3c0 12-4 19-16 15zm-2 3L15 10"/></svg>Parks</button>
+    <button id="coverage"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9l6-6M3 15 15 3M4 20 20 4m-9 10 5 5 5-6"/></svg>Coverage</button>
+    <button id="settings"><svg viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zm0 5 10 5 10-5M2 17l10 5 10-5"/></svg>Layers</button>
+  </div><button id="threeD" aria-label="Explore central Melbourne in 3D"><svg viewBox="0 0 24 24"><path d="M3 7l9-5 9 5v10l-9 5-9-5V7m0 0 9 5 9-5m-9 5v10"/></svg>3D city</button></div>
+<div class="locator"><svg viewBox="0 0 24 24"><path d="M19 10q0 4-7 12Q5 14 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
      <select id="view" aria-label="Zoom to an area">
        <option value="metro">Greater Melbourne</option>
        <option value="west">West Footscray and Tottenham</option>
@@ -94,9 +108,11 @@
    <p id="map-message" role="status" hidden></p>
  </section>
 </main>
+<dialog id="indexDialog"><div class="dialogtop"><h2>Follow the evidence</h2><button class="close" aria-label="Close">×</button></div><div id="indexList"></div></dialog>
 <dialog id="layers" aria-labelledby="layers-title">
  <div class="dialogtop"><h2 id="layers-title">Layers and display</h2><button class="close" aria-label="Close">×</button></div>
- <label for="compare">Compare dates</label>
+ <div id="more"><button data-go="3">100 m satellite comparison</button><button data-go="4">Street detail</button><button data-go="5">3D city</button></div><p>Choose a regional layer to return to the metropolitan map.</p>
+<label for="compare">Compare dates</label>
  <select id="compare"><option value="">Single layer</option><option value="lst">Land surface temperature (°C)</option><option value="ndvi">Vegetation · NDVI</option><option value="local">Difference from local rural reference (°C)</option></select>
  <label for="layer">Show a single layer</label><select id="layer"></select>
  <label for="opacity">Opacity <output id="percent" for="opacity">100%</output></label>
@@ -112,9 +128,11 @@
 </dialog>
 <dialog id="about" aria-labelledby="about-title">
   <div class="dialogtop"><h2 id="about-title">How to read the atlas</h2><button class="close" aria-label="Close">×</button></div>
-  <p>Drag the divider or use the slider, arrow keys, Home and End. The percentage shows how much of the map displays 4 January on the left. Both dates use the same colour scale.</p>
+  <p>Drag the divider or use the slider, arrow keys, Home and End. The percentage controls how much of the left-hand image is visible. Both dates use the same colour scale.</p>
   <p>Click or tap the map to inspect a location. Use the arrow keys to pan, + and − to zoom, and Enter to inspect the centre. Each 500 m cell summarises pixels valid on both dates. The source rasters have a different resolution.</p>
-  <p id="support"></p><div id="method"></div>
+  <p>The story moves from metropolitan surface heat to two street corridors. The 2012 thermal archive uses local deciles. Solar shadows refer to reconstructed geometry with 2025 sun angles. The two satellite scenes and the historical flight answer different questions.</p>
+<p>In 3D, drag to move and use the rotate buttons or Q and E. Use the site selector to compare streets. Tap a feature to inspect it. The canopy switch changes modelled shade only.</p>
+<p id="support"></p><div id="method"></div>
   <p>Celyan Galy · Master 1 GMS, Aix-Marseille University<br>Contains modified Copernicus Sentinel data (2025).</p>
   <a href="sources.html" target="_blank" rel="noopener">Data sources and credits →</a>
 </dialog>

@@ -1,8 +1,24 @@
-# Greater Melbourne · Urban Climate Atlas
+# Melbourne in Heat · An interactive urban climate atlas
 
 Celyan Galy · Master 1, Geomatics and Spatial Modelling (GMS) · Aix-Marseille University
 
 The atlas compares Landsat 9 **land surface temperatures** in Greater Melbourne on 4 January and 21 February 2025. The satellite measures the surface at the time of each overpass. Air temperatures can differ. The two dates describe a single Australian summer.
+
+[Start the atlas](https://caprisuneny.github.io/melbourne-ilots-de-chaleur/) · [Street comparison](https://caprisuneny.github.io/melbourne-ilots-de-chaleur/#chapter=streets) · [3D city](https://caprisuneny.github.io/melbourne-ilots-de-chaleur/#chapter=city)
+
+## Follow the question
+
+Where do hot surfaces recur, and how much can vegetation, radar and urban form explain? Use the next button, chapter menu or Page Down and Page Up. A single map follows the report from the region to a street and back to the full sample.
+
+| Chapter | Report pages | Question |
+|---|---|---|
+| Heat | 3 | Which land surfaces did Landsat observe twice? |
+| Hotspots | 4–5 | Where does heat recur under changing thresholds and rural references? |
+| Parks | 6 | How does the Royal Botanic Gardens surface compare with the surrounding ring? |
+| Satellites | 7–10 | Why did a cooler square return more radar energy than a hotter one? |
+| Streets | 11 | What changes between Flinders and Swanston in the 2012 thermal archive? |
+| 3D city | 12–15 | How much modelled shade remains if only buildings block sunlight? |
+| Findings | 16–20 | Do the patterns survive spatial validation and four summer samples? |
 
 ## Open the map
 
@@ -23,9 +39,19 @@ The [SHA-256 manifest](SHA256.txt) covers the original 17 data files and the hot
 
 [Sources, methods and licences](sources.html)
 
+## Street evidence
+
+The 24 February 2012 City of Melbourne thermal image has 0.75 m pixel spacing. It is displayed as deciles within a 2.4 × 1.6 km crop. The source does not establish a unit or overpass time. On selected segments, 54.8% of Flinders Street pixels reached the hottest local tenth, compared with 5.9% of Swanston Street pixels. Across 181 street corridors the rank correlation between historical canopy cover and median thermal signal is −0.40. Southbank Promenade illustrates an exception.
+
+The interactive scene combines municipal footprint heights, Vicmap tree points and 1 m solar calculations. It includes a comparison against 2017 airborne LiDAR. Turn off Trees, change sun positions or switch to the historical thermal ranks and Sentinel-2 NDMI. The 20 m moisture index mixes surfaces and cannot establish humidity. The 2012 survey does not resolve 2025 street temperatures.
+
+Pan by drag or arrow keys, zoom with the wheel, pinch or + and −, rotate with Q and E, inspect with Enter, reset with Home. The street selector includes seven examples. The [corridor CSV](street-comparison.csv) and [processing notes](sources.html#street) document samples, dates and exclusions. Blank NDMI cells failed the 80% coverage rule.
+
+The chapter and camera structure adapts [Mapbox Storytelling](https://github.com/mapbox/storytelling) under its [BSD 3-Clause licence](storytelling-LICENSE.txt). A local renderer replaces hosted tiles. The browser loads the compressed street and 3D data on demand via local script files. Use a recent browser with DecompressionStream support. No access token or server is needed.
+
 ## Radar and surface heat
 
-Open [the paired pilot maps](evidence.html) or select **Radar** from the atlas. The two study windows cover central Melbourne and the inner west. Only this second page loads the 100 m grids. It runs from a local folder with no network calls. Share an individual square using **Copy link**. On a phone, tap near the location and then use the four arrow buttons to move one cell at a time.
+Open the Satellites chapter for the central and western 100 m grids. Earlier evidence.html links now open the same view in the integrated atlas.
 
 - **Sentinel-1A** uses VV and VH radar backscatter in dB. Compare each polarisation on 13 January and 18 February 2025, the VV/VH power ratio, or February minus January by polarisation. These are local Melbourne dates. The two descending orbit 118 passes were nine days after and three days before the corresponding Landsat passes.
 - **Landsat 9** provides surface temperatures, coverage and a separate recurrence analysis. The summer sample keeps eight overpasses from 2022–23 to 2025–26. For a hot date a square must reach the 90th percentile across both areas on that date. Counts require at least six observations.
@@ -60,7 +86,7 @@ Adding radar after the optical indices increased random forest MAE by 0.010 °C 
 
 ### Data credits
 
-Contains modified Copernicus Sentinel data (2025) via Microsoft Planetary Computer, collections sentinel-1-rtc and sentinel-2-l2a. Landsat 9 Collection 2 Level-2 courtesy of the U.S. Geological Survey. Municipal summaries derived from © City of Melbourne open data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The separate 3D study uses the Greater Melbourne LiDAR 2017–18 sample, © State of Victoria. [Sources and interpretation](evidence.html#sources).
+Contains modified Copernicus Sentinel data (2025) via Microsoft Planetary Computer, collections sentinel-1-rtc and sentinel-2-l2a. Landsat 9 Collection 2 Level-2 courtesy of the U.S. Geological Survey. Municipal summaries derived from © City of Melbourne open data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The separate 3D study uses the Greater Melbourne LiDAR 2017–18 sample, © State of Victoria. [Sources and interpretation](sources.html#sources).
 
 [Summer coverage by scene](summer-coverage.csv) includes rejected dates. Coverage is a fraction of the 9,541 land-dominant cells. n1 and n2 refer to central Melbourne and the inner west. Median and P90 are in °C.
 

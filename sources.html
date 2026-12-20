@@ -5,7 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Greater Melbourne atlas · Sources and methods</title>
   <link rel="stylesheet" href="carte.css?v=en1">
-</head>
+<style>
+body:has(.sources){background:#fbfaf4;color:#153835;line-height:1.55;font:16px/1.55 system-ui,sans-serif}
+body:has(.sources) header,.sources{padding:24px max(5%,18px);box-sizing:content-box}
+body:has(.sources) header{padding-top:36px;border-top:6px solid #aa4123}
+.sources h2,body:has(.sources) h1{font:normal 30px/1.12 Georgia,serif;letter-spacing:-.7px}
+.sources a{color:#17665b;text-decoration:underline;text-underline-offset:3px}
+.sources section{margin-top:32px;padding-top:22px;border-top:1px solid #aebfb4}
+.sources table{width:100%;border-collapse:collapse;font-size:clamp(12px,2.4vw,15px)}
+.sources caption{text-align:left;font-weight:bold;margin:10px 0}
+.sources td,.sources th{padding:7px 4px;border-bottom:1px solid #cad7d1;text-align:right}
+.sources tr>*:first-child{text-align:left}.sources th{background:#153835;color:white}
+.sources small{color:#904025;letter-spacing:.08em;text-transform:uppercase}
+</style></head>
 <body>
   <header>
     <h1>Map sources and credits</h1>
@@ -13,7 +25,7 @@
   </header>
   <main class="sources">
     <p><a href="index.html">Back to the interactive map</a></p>
-    <p><a href="evidence.html">Radar, urban structure and surface heat · 100 m study</a></p>
+    <p><a href="index.html#chapter=sensors">Radar, urban structure and surface heat · 100 m study</a></p>
     <h2>Observations and methods</h2>
     <p>The Landsat 9 mosaics from 4 January and 21 February 2025 combine WRS-2 scenes 092/086 and 092/087. Comparisons use land pixels with valid land surface temperature (LST) and Normalised Difference Vegetation Index (NDVI) on both dates. Landsat measures thermal radiation at approximately 100 m resolution. The provider distributes the product on a 30 m grid.</p>
     <p>Each date has its own 90th percentile threshold for hotspots, calculated from the same set of 500 m urban cells. The sensitivity layer uses the QGIS vector results. It groups cells by the highest threshold they meet on both dates (P95, P90 or P85). Two further classes identify other comparable cells and cells with insufficient coverage.</p><p>The local rural difference subtracts the mean surface temperature of rural land in the same elevation and coastal distance bands. The park comparison subtracts the mean temperature of the urban ring 100–300 m beyond the park boundary from the mean inside the park. The two summer observations describe local contrasts and cannot establish causation.</p>
@@ -27,6 +39,51 @@
       <li>Copernicus Sentinel-2B L2A from 4 January 2025, natural-colour basemap. Contains modified Copernicus Sentinel data (2025). <a href="https://dataspace.copernicus.eu/terms-and-conditions">Copernicus terms of use</a>.</li>
     </ul>
     <p>The web map uses reprojected, simplified boundaries and rasters resampled for display. Indicator calculations use the underlying QGIS analysis data. <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 licence</a>.</p>
+<section id="street">
+<h2>A turn at Flinders Street</h2>
+<p><a href="index.html#chapter=streets">Compare street corridors</a> · <a href="index.html#chapter=city">Explore the 3D model</a> · <a href="street-comparison.csv">Download the 181 observations (CSV)</a></p>
+<p>The 2012 flight, the 2017 laser survey and the 2025 satellite passes answer different questions. They cannot establish a street temperature in 2025. All processing uses GDA2020 / MGA zone 55. The street crop runs from 320600 to 323000 m east and 5811700 to 5813300 m north.</p>
+<h3>Thermal ranks within 3.84 km²</h3>
+<p>On 24 February 2012 the City of Melbourne captured a <a href="https://data.melbourne.vic.gov.au/explore/assets/thermal-image-2012/">thermal image</a>. We transformed the single-band clipped GeoTIFF to a 0.75 m grid with nearest-neighbour sampling. The grid spacing does not guarantee independent observations at that distance. The metadata do not confirm a temperature unit or flight time. Each colour represents a tenth of the distribution of valid pixel values in the crop, including water. At a cutoff, tied values enter the upper class.</p>
+<p>We assigned pixel centres to <a href="https://data.melbourne.vic.gov.au/explore/dataset/road-corridors/">municipal road corridors</a> inside the crop. We excluded private, river and rail/tram classes. Each polygon covers at least 1,000 m² with at least 1,000 m² of valid imagery and 95% coverage by area. The remaining 181 include bridges, intersections and promenades. Boundaries can differ from their 2012 positions. A corridor is wider than the carriageway and can include paving and tree crowns.</p>
+<p>We intersected these pixels with the <a href="https://data.melbourne.vic.gov.au/explore/dataset/tree-canopies-2011-urban-forest/">2011 canopy inventory</a> based on earlier imagery. Higher canopy cover often coincided with lower median thermal signals (Spearman ρ = −0.40, or −0.42 for the 162 Council Major and Arterial corridors). Nearby streets share conditions. This descriptive comparison gives each corridor one vote and makes no independence or causality claim.</p>
+<table><caption>Thermal signal by mapped canopy cover</caption><thead><tr><th>Canopy cover</th><th>Corridors</th><th>Median share in hottest tenth</th></tr></thead><tbody><tr><td>Under 10%</td><td>52</td><td>25.2%</td></tr><tr><td>10 to under 30%</td><td>77</td><td>20.1%</td></tr><tr><td>At least 30%</td><td>52</td><td>16.5%</td></tr></tbody></table>
+<p>Flinders Street and Swanston Street were selected to show an especially clear contrast. Southbank Promenade is a counterexample. In the CSV, coordinates refer to polygon centroids. The median signal rank runs from low to high across the sample. The median decile summarises pixel classes. The 2021 canopy column provides a later reference. Neither canopy layer is the input to the shade calculation.</p>
+<h3>Where building and tree shadows fall</h3>
+<p>The 1 m scene uses relative heights for 4,671 footprint parts from the <a href="https://data.melbourne.vic.gov.au/explore/dataset/2023-building-footprints/">2023 building inventory</a> (2018–23 captures). We subtract the structure’s minimum elevation from the footprint’s maximum elevation and keep the higher part at overlaps. <a href="https://discover.data.vic.gov.au/dataset/vicmap-vegetation-tree-urban-point">Vicmap Vegetation, Tree Urban Point</a> supplies the 2019 positions, heights and crown radii. The model includes 7,283 tree centres outside structures, 3–46 m in height with radii from 1 m. Rounded opaque crowns, solid building walls and facade textures are simplifications. The ground view incorporates <a href="https://data.melbourne.vic.gov.au/explore/dataset/road-segments-with-surface-type/">road surface mapping</a>, open space, bridges and water.</p>
+<p>The model traces sunlight across a horizontal plane at 11:03 AEDT. Solar elevation and grid azimuth are 56.21° and 72.44° on 4 January, 46.73° and 59.64° on 21 February 2025. Shade counts open-ground cells under crowns or behind obstacles. Toggling trees recomputes ground shade with the same building geometry. The model omits diffuse light, leaf transmission and obstacles beyond the crop. Removing crowns does not change thermal ranks. The 2012 image and 2025 optical grid are draped for comparison. Vertical walls carry no temperature measurement.</p>
+<p>Across 260 shared 100 m squares, the rank correlation of built fractions with the 2017 airborne sample is 0.96. In 472,146 metre cells mapped as buildings in both, the median absolute height difference is 1.66 m. This checks common footprints only. Where sampling permits, tapping the scene displays a separate 2017 LiDAR summary for the surrounding 100 m square. The terrain-based analysis below uses its own extent and sampling.</p>
+<h3>Moisture index</h3>
+<p>Sentinel-2 NDMI is (B8A − B11) / (B8A + B11), on the original 20 m grid after offset correction. Retain positive bands, SCL 4 or 5, more than three pixels from cloud, cirrus, shadow and snow. Corridor means weight overlap using 1 m cells and require at least 80% valid area. Blank CSV entries and hatched cells indicate missing support. NDMI responds to vegetation water content and materials. Mixed pixels can include buildings and roads. It does not measure humidity.</p>
+<p>Modified data © City of Melbourne and © State of Victoria, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Contains modified Copernicus Sentinel data (2025). The chapter structure adapts the <a href="https://github.com/mapbox/storytelling">Mapbox Storytelling</a> template under its <a href="storytelling-LICENSE.txt">BSD licence</a>. The local map and renderer require no account or external tiles.</p>
+</section>
+<section class="story" id="validation"><div><small>01 &nbsp; / &nbsp; Spatial validation</small><h2>Does radar help predict surface heat?</h2>
+<p>In February, adding radar reduced the mean absolute error by 0.11 °C. In January it raised the error by 0.01 °C. Only the optical addition cleared the study’s improvement threshold on both dates in the random forest.</p>
+<p>The same 5,884 cells were tested in five folds across ten 5 km blocks. Training excluded a 500 m buffer around held-out blocks. Neighbouring errors still cluster.</p></div>
+<div><table><caption>Mean absolute error · random forest · °C</caption><thead><tr><th>Inputs</th><th>4 Jan</th><th>21 Feb</th></tr></thead><tbody>
+<tr><td>Sentinel-1 alone</td><td>1.418</td><td>1.677</td></tr>
+<tr><td>Landsat NDVI, elevation, coast distance</td><td>1.361</td><td>1.855</td></tr>
+<tr><td>+ Sentinel-2 optical indices</td><td>1.058</td><td>1.526</td></tr>
+<tr><td>+ Sentinel-1 radar and texture</td><td>1.067</td><td>1.415</td></tr>
+</tbody></table><p>Lower is better. The last three rows build on each other. We required a reduction of at least 0.20 °C and 5% on each date, with a positive lower bound in a paired block bootstrap.</p></div></section>
+<section class="story" id="lidar"><div><small>02 &nbsp; / &nbsp; Urban morphology</small><h2>What could cast a shadow?</h2>
+<p>Six square kilometres of classified airborne LiDAR from 2017 describe buildings and vegetation in the central area. The analysis uses only the interior, leaving 300 m for surrounding obstacles. At one metre resolution, building returns take priority where the two classes overlap. The municipal map above uses a separate building inventory and canopy survey.</p></div>
+<div><table><caption>Modelled ground shade · median of 236 cells</caption><thead><tr><th>Obstacles in 2017</th><th>4 Jan</th><th>21 Feb</th></tr></thead><tbody>
+<tr><td>Terrain and buildings</td><td>4.4%</td><td>8.9%</td></tr><tr><td>Including opaque crowns</td><td>54.6%</td><td>61.8%</td></tr></tbody></table>
+<p>At the February overpass the sun was lower. These scenarios use 2025 sun angles and historical geometry. With all inputs available in 228 cells, adding 3D structure and shade changed mean absolute error by less than 0.01 °C on each date.</p></div></section>
+<section class="story"><div><small>Vegetation structure</small><h2>More shade, different surroundings</h2>
+<p>In the local sample, cells with more tall vegetation generally have more simulated shade. Building cover also differs sharply between groups. The temperature contrast combines several features of the urban landscape.</p></div>
+<div><table><caption>January medians by tall vegetation cover</caption><thead><tr><th>Cover</th><th>Cells</th><th>Shade</th><th>Built</th><th>Surface</th></tr></thead><tbody>
+<tr><td>Under 10%</td><td>65</td><td>37%</td><td>48%</td><td>42.9 °C</td></tr>
+<tr><td>10 to &lt;30%</td><td>131</td><td>58%</td><td>32%</td><td>42.6 °C</td></tr>
+<tr><td>30 to &lt;50%</td><td>29</td><td>64%</td><td>0%</td><td>37.3 °C</td></tr>
+<tr><td>50% or more</td><td>11</td><td>83%</td><td>0%</td><td>36.6 °C</td></tr>
+</tbody></table><p>Vegetation returns at least 3 m above ground. Cover is a fraction of each square. Shade is a fraction of ground outside buildings. Surface temperature comes from Landsat on 4 January.</p></div></section>
+<section class="story" id="sources"><div><small>03 &nbsp; / &nbsp; Reading the maps</small><h2>Different instruments, different dates</h2>
+<p>Sentinel-1A radar records the microwave signal returned by the surface. Both scenes use descending orbit 118, IW mode and terrain-corrected gamma nought. VV uses vertical transmit and receive. VH receives horizontally. Structure, orientation and moisture all influence the signal.</p>
+<p>The radar passes were on 13 January and 18 February 2025 at about 06:34 AEDT, nine days after and three days before the corresponding Landsat observations. Radar is measured in dB. Landsat provides the surface temperature in °C for this comparison.</p></div>
+<div><p>The maps show 100 m squares with at least half land. Radar power is averaged over land before conversion to dB. The model uses only the common thermal footprint. Paired Landsat requires at least 70% land coverage on both dates. The optical comparison additionally requires at least 80% of that footprint on both dates. Colours stop at the legend limits. Select a cell for its value.</p>
+<p>Contains modified Copernicus Sentinel data (2025) via the <a href="https://planetarycomputer.microsoft.com/dataset/sentinel-1-rtc">Planetary Computer</a>. USGS Landsat 9. © City of Melbourne, <a href="https://data.melbourne.vic.gov.au/explore/dataset/2023-building-footprints/">building footprints</a> and <a href="https://data.melbourne.vic.gov.au/explore/dataset/tree-canopies-2021-urban-forest/">tree canopies</a>, CC BY 4.0. LiDAR study based on the <a href="https://www.land.vic.gov.au/maps-and-spatial/imagery/elevation-data/major-lidar-projects/greater-melbourne-lidar-2017-18">Vicmap sample</a>, © State of Victoria. </p></div></section>
   </main>
 </body>
 </html>

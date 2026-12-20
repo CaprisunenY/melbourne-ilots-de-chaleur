@@ -1,0 +1,182 @@
+id,municipal_code,corridor,east_7855,north_7855,valid_pixels,canopy_2011_pct,canopy_2021_pct,highest_decile_2012_pct,lowest_decile_2012_pct,median_decile_2012,shade_04Jan_with_crowns_pct,shade_04Jan_buildings_pct,shade_21Feb_with_crowns_pct,shade_21Feb_buildings_pct,ndmi_04Jan_2025,ndmi_18Feb_2025,median_signal_rank_2012,class
+1,22060,Cook Street from Riverside Quay,320822.9259,5812001.4289,2129,26.961,36.5899,4.6031,3.0061,8.0,98,95,100,97,-0.05,-0.04,106.0,Council Major
+2,21867,Simpson Street between Grey Street and Albert Street,322950.7038,5813184.9076,5382,31.1223,24.6563,22.6496,0.3716,7.0,38,2,43,3,0.15,0.15,42.5,Council Major
+4,22883,PT5354 from Boathouse Drive,321397.9575,5812218.1563,4497,24.5497,20.9251,36.4465,0.0667,9.0,21,2,29,10,0.14,0.2,131.5,Council Minor
+5,21854,MacArthur Street between Cathedral Place and St Andrews Place,321750.5613,5813193.7761,4083,33.9701,19.9853,4.5065,0.0,7.0,29,0,33,0,0.22,0.23,54.5,Council Major
+6,22087,St Kilda Road between Yarra River and Southbank Boulevard,321270.3934,5812042.1826,41245,39.4375,38.3925,37.4906,0.0267,9.0,43,0,49,0,0.21,0.22,131.5,Council Major
+7,22691,Intersection of Alexandra Avenue and Swan Street Bridge,321901.1444,5811873.4377,2590,2.4324,0.3475,78.0309,0.0,10.0,1,0,0,0,0.04,0.03,177.0,Arterial
+8,22800,Batman Avenue between Melbourne Park Tramway and Olympic Boulevard,321965.265,5811963.7419,2269,81.7541,62.3182,24.4601,0.0,8.0,60,0,59,0,0.24,0.24,81.0,Arterial
+9,21905,Hotham Street between Simpson Street and Powlett Street,322799.1967,5812882.2844,10849,13.0611,16.6836,42.0039,0.2212,9.0,27,3,35,8,0.05,0.06,148.5,Council Major
+10,22058,Southbank Boulevard between Riverside Quay and City Road,320765.63,5811955.8389,6261,15.8601,33.0938,6.1013,4.3923,9.0,55,37,76,66,,,117.0,Council Major
+11,20214,Flinders Street between Swanston Street and Elizabeth Street,320988.0926,5812449.1215,10736,0.0,0.0,54.8156,0.0186,10.0,2,2,11,11,-0.08,-0.09,164.0,Council Major
+12,20125,Flinders Lane between Russell Street and Swanston Street,321163.1695,5812642.6165,3796,10.0632,10.1159,1.0011,14.9368,4.0,16,9,56,52,,,3.0,Council Major
+13,20097,Little Collins Street between Swanston Street and Elizabeth Street,320863.102,5812774.325,3896,0.0,0.0,7.4179,1.2577,8.0,10,10,34,33,-0.07,-0.07,95.0,Council Major
+14,22195,Swanston Street between Princes Bridge and Flinders Street,321103.0857,5812414.414,2562,0.0,0.0,12.0609,0.0,3.0,3,3,1,1,-0.12,-0.14,2.0,Council Major
+15,21858,Intersection of Lansdowne Street and St Andrews Place,322002.6751,5813065.0931,5191,33.8278,30.6107,1.753,5.2398,5.0,56,0,67,0,0.3,0.33,11.0,Arterial
+16,21925,George Street between Simpson Street and Powlett Street,322785.4273,5812756.8873,7209,42.7244,46.9691,13.0115,2.8159,7.0,64,2,71,8,0.11,0.13,36.0,Council Major
+17,21855,St Andrews Place between Lansdowne Street and MacArthur Street,321867.3275,5813116.1043,10405,39.3753,43.4118,22.6141,1.6531,7.0,58,4,67,16,0.19,,54.5,Council Major
+18,22811,Southbank Promenade between Riverside Quay and Southbank Promenade,320810.6433,5812084.9831,3671,31.1904,32.5252,3.5413,6.8646,8.0,70,18,79,50,0.12,0.13,113.5,Lease/Reserve
+19,20007,Lonsdale Street between Swanston Street and Elizabeth Street,320734.861,5813098.464,10774,8.3534,14.5164,5.4112,8.372,5.0,24,4,29,7,-0.01,-0.0,12.0,Council Major
+21,20106,Collins Street between Spring Street and Exhibition Street,321550.098,5812920.9163,10982,39.0002,39.4919,4.9536,0.0,7.0,37,7,44,14,0.11,0.05,60.0,Council Major
+22,22808,Southbank Promenade between Riverside Avenue and Southgate Avenue,320975.9825,5812208.4359,3270,49.3884,36.6667,45.1988,0.0,9.0,63,0,68,0,0.03,0.02,151.5,Lease/Reserve
+23,21970,Jolimont Road between Wellington Parade South and Wellington Parade,322113.9618,5812665.7742,2955,14.2132,20.5753,21.5905,0.7107,8.0,37,0,48,0,0.17,0.17,68.0,Arterial
+24,22080,Southbank Boulevard between St Kilda Road and Sturt Street,321209.0618,5811811.063,13727,18.7878,3.861,28.2072,0.2623,9.0,7,0,8,0,0.01,0.03,125.5,Council Major
+25,21902,Clarendon Street between Hotham Street and Gipps Street,322461.5297,5812987.9856,5457,33.1134,33.6082,0.0,8.063,4.0,54,0,62,0,0.29,0.31,6.0,Council Major
+26,22187,Southgate Avenue between City Road and Riverside Avenue,321116.4099,5812170.3202,3940,29.4924,36.8274,25.9137,0.0508,9.0,48,11,53,21,0.1,0.1,130.0,Council Major
+27,20108,Collins Street between Exhibition Street and Russell Street,321334.947,5812835.701,10802,47.6949,44.538,6.2674,0.7036,8.0,43,8,62,35,,,65.5,Council Major
+28,20196,Spring Street between Flinders Street and Flinders Lane,321720.1274,5812804.7495,5093,11.3489,5.537,1.3548,0.0785,8.0,14,0,20,0,0.06,0.05,103.0,Council Major
+29,21930,Powlett Street between George Street and Hotham Street,322676.7707,5812830.441,5355,25.098,22.8385,12.0261,1.6246,7.0,41,5,50,11,0.09,0.11,47.0,Council Major
+30,22799,Batman Avenue between Batman Avenue Bridge and Melbourne Park Tramway,321745.5882,5812468.4287,4466,0.4478,5.3515,67.0846,0.0,10.0,18,0,25,0,0.08,0.07,170.0,Citylink2
+31,21968,Wellington Parade South between Jolimont Road and Wellington Crescent,322067.3442,5812630.0444,2415,68.1159,65.0104,16.1491,0.0,5.0,52,0,56,0,,0.35,16.0,Council Major
+32,22001,Brunton Avenue between Punt Road and Jolimont Road,322548.1288,5812090.0532,28230,18.4272,13.2767,18.6079,1.3319,7.0,35,10,48,14,0.1,0.1,52.5,Arterial
+33,22083,Intersection of Sturt Street and Kavanagh Street,321129.085,5811938.6906,2893,25.5444,29.8998,35.1538,0.0,9.0,48,0,53,0,0.05,0.05,125.5,Council Major
+34,22565,Southbank Boulevard between Queens Bridge Street and Riverside Quay,320694.5519,5812037.9883,2696,2.5964,17.9896,25.2596,0.0,9.0,90,89,100,97,-0.05,-0.02,120.0,Council Major
+35,22068,Fanning Street between City Road and Kavanagh Street,321066.328,5811986.764,2479,0.8471,8.3098,2.9447,0.0,3.0,75,75,79,79,-0.15,-0.15,1.0,Council Major
+36,20157,Swanston Street between Little Collins Street and Bourke Street,320949.957,5812866.3648,5098,43.6642,66.477,4.9627,3.2169,7.0,92,31,96,51,,,44.0,Council Major
+37,22079,Southbank Boulevard between Sturt Street and Moore Street,321049.7302,5811829.3444,7184,36.971,13.4883,19.3903,9.9388,8.0,22,11,29,22,0.09,0.1,68.0,Council Major
+38,22066,City Road between Southgate Avenue and Sturt Street,321090.4591,5812076.3353,13185,20.0152,15.0246,3.0641,0.311,8.0,21,8,16,2,0.04,0.02,95.0,Arterial
+39,20140,Exhibition Street between Collins Street and Little Collins Street,321419.4699,5812936.8778,5083,56.6988,34.5859,0.7082,0.0,7.0,84,79,90,89,-0.06,-0.06,51.0,Council Major
+40,21866,Grey Street between Simpson Street and Powlett Street,322828.089,5813133.0453,10945,21.9461,25.354,24.7053,8.3508,5.0,42,0,53,0,0.2,0.2,14.5,Council Major
+41,20082,Bourke Street between Swanston Street and Elizabeth Street,320819.8059,5812882.4124,10783,4.4144,0.7326,26.8849,0.0,8.0,5,3,16,13,-0.04,,92.0,Council Major
+42,21959,Vale Street between Wellington Parade South and Vale Street South,322884.8444,5812433.3325,3795,8.6693,14.7826,43.3202,0.0,9.0,37,18,50,30,0.09,0.13,151.5,Council Major
+43,22062,Southgate Avenue between City Road and Southbank Promenade,320938.1667,5812077.202,4993,22.131,27.2782,11.6964,0.0,8.0,70,58,80,76,0.0,-0.04,81.0,Council Major
+44,22055,Intersection of City Road and Power Street,320683.9256,5811776.422,1926,0.0,0.0,36.812,0.0,9.0,100,100,100,100,,,155.0,Arterial
+45,21580,Albert Street between Simpson Street and Powlett Street,322843.2382,5813263.7591,10826,27.6649,38.4537,26.4456,3.9165,7.0,56,0,62,3,0.18,0.2,58.5,Council Major
+46,22800,Batman Avenue between Melbourne Park Tramway and Olympic Boulevard,321860.6853,5812314.9008,6971,1.7931,2.826,66.6906,0.3299,10.0,10,1,15,1,0.11,0.12,169.0,Citylink
+47,22900,Sandridge Rail Bridge between Southbank Promenade and Flinders Walk,320697.5596,5812183.5851,5549,0.036,0.2523,3.1537,0.0,5.0,0,0,0,0,0.04,-0.0,18.0,Lease/Reserve
+48,20170,Queen Street between Flinders Street and Flinders Lane,320640.3511,5812381.6086,5170,57.3114,54.1006,0.5416,0.3095,6.0,94,86,98,90,0.09,,24.0,Council Major
+49,22188,Boathouse Drive between St Kilda Road and Alexandra Avenue,321361.1707,5812250.8342,5928,18.8259,14.7942,50.4555,2.3448,10.0,23,0,27,0,0.11,0.11,161.5,Council Major
+50,20163,Elizabeth Street between Flinders Lane and Collins Street,320817.9082,5812565.1432,5135,12.4635,15.1315,27.0497,0.1753,9.0,55,46,73,65,,,136.0,Council Major
+51,20110,Collins Street between Russell Street and Swanston Street,321119.2915,5812750.6902,10887,38.5598,28.0518,16.7815,6.7879,8.0,46,5,54,6,0.04,0.04,72.5,Council Major
+52,22076,Intersection of Southbank Boulevard and Moore Street,320991.4691,5811844.375,3784,16.3055,2.0349,25.555,0.0,9.0,11,5,17,11,0.09,0.1,136.0,Council Major
+53,21982,Jolimont Terrace between Wellington Parade South and Jolimont Street,322368.3766,5812489.459,3345,14.6786,14.7384,30.0448,1.5247,9.0,48,0,61,0,0.15,0.16,121.5,Council Major
+54,22879,Southgate Avenue between Southgate Avenue and Southgate Avenue,321000.7019,5812162.2171,2289,1.0485,1.9659,25.6007,0.4806,9.0,29,29,41,39,-0.08,-0.1,136.0,Council Major
+55,22075,Southbank Boulevard between Moore Street and Kavanagh Street,320952.3661,5811846.3127,2816,73.0114,31.8537,8.1676,3.5866,7.0,58,7,66,14,0.15,0.17,57.0,Council Major
+56,21950,Intersection of Wellington Parade and Simpson Street,322886.1755,5812614.7454,1967,0.3559,0.8134,88.8155,0.0,10.0,4,2,10,7,0.03,0.01,176.0,Arterial
+57,21961,Berry Street between Wellington Parade South and Vale Street South,322966.456,5812430.0754,4808,13.4983,12.4168,26.4767,0.9359,8.0,35,11,45,20,-0.04,-0.04,110.5,Council Major
+58,20198,Spring Street between Flinders Lane and Collins Street,321680.9752,5812905.3202,5076,14.3223,5.9102,10.3034,0.6895,9.0,9,0,10,0,0.04,0.02,124.0,Council Major
+59,20051,Little Bourke Street between Exhibition Street and Russell Street,321206.6601,5813159.6853,3614,0.0,0.0,9.3525,0.4981,7.0,6,6,15,15,-0.09,-0.11,33.0,Council Major
+60,20217,Intersection of Queen Street and Flinders Street,320664.0792,5812320.0381,1993,31.8615,37.5815,20.6222,0.0,9.0,46,0,67,20,0.11,0.1,128.5,Council Major
+61,21883,Gipps Street between Simpson Street and Powlett Street,322813.7415,5813007.1436,7152,8.2355,13.0872,49.0352,0.5872,9.0,16,1,21,5,0.06,0.06,156.0,Council Major
+62,21977,Jolimont Street between Charles Street and Agnes Street,322242.2586,5812405.4078,2166,19.1597,23.638,46.5374,0.0,9.0,42,14,59,37,0.1,0.16,150.0,Council Major
+64,22910,Northbank between Banana Alley and Southbank Pedestrian Bridge,320817.3884,5812274.7066,4828,13.5667,22.7423,10.4598,0.0,5.0,28,1,29,2,0.1,0.06,8.0,Lease/Reserve
+65,20091,Little Collins Street between Spring Street and Exhibition Street,321509.9314,5813030.0961,4203,25.4342,37.1401,10.0167,1.6179,7.0,47,11,58,23,-0.01,-0.02,40.5,Council Major
+66,20204,Spring Street between Bourke Street and Little Bourke Street,321551.4667,5813238.3512,5098,21.5379,23.7348,3.5896,1.5496,7.0,23,0,30,4,0.1,0.09,52.5,Council Major
+68,22085,Sturt Street between City Road and Kavanagh Street,321148.5217,5812032.71,7452,23.8459,35.7622,9.2458,1.986,8.0,65,25,75,33,,,95.0,Council Major
+69,22642,Batman Avenue Bridge between Flinders Street and Batman Avenue,321595.2178,5812583.7142,4492,0.2226,0.2894,42.2752,0.0,9.0,1,0,2,0,-0.04,-0.08,157.0,Citylink2
+70,23286,Flinders Walk between Southbank Pedestrian Bridge and Swanston Street,321051.2661,5812324.4477,1994,54.9147,53.9117,1.2036,0.0,4.0,61,4,73,9,0.12,,7.0,Lease/Reserve
+71,21901,Powlett Street between Hotham Street and Gipps Street,322692.0062,5812960.9306,5424,27.3783,24.41,16.1873,2.6733,7.0,46,9,56,14,0.1,0.11,45.5,Council Major
+72,22695,Intersection of Linlithgow Avenue and St Kilda Road,321431.7158,5811870.1654,5091,14.1426,6.5606,54.508,0.0,10.0,19,0,26,0,0.2,0.17,165.0,Council Major
+73,21864,Grey Street between Powlett Street and Clarendon Street,322597.1297,5813159.9551,11121,19.6115,12.0223,25.7531,0.6115,8.0,20,1,28,6,0.05,0.05,98.5,Council Major
+74,22567,Riverside Quay between Southbank Boulevard and Cook Street,320757.4527,5812029.4821,2254,46.9388,32.2981,31.9876,0.0887,9.0,23,22,32,30,0.09,0.01,148.5,Council Major
+75,21863,Powlett Street between Grey Street and Albert Street,322720.1582,5813211.9342,5429,25.0691,23.0061,20.0774,0.5894,6.0,34,0,43,0,0.17,0.14,26.0,Council Major
+76,20158,Swanston Street between Bourke Street and Little Bourke Street,320904.4554,5812982.9779,5168,42.531,62.2872,2.6703,16.7183,5.0,95,61,99,71,0.18,,13.0,Council Major
+77,23219,Cliveden Close from Wellington Parade South,321889.4002,5812591.7694,2700,5.5556,13.3704,21.7037,2.1481,8.0,39,19,55,34,0.04,,74.5,Council Minor
+78,22696,Linlithgow Avenue between St Kilda Road and Alexandra Avenue,321603.6576,5811975.4504,7747,45.3724,27.3654,27.7527,0.0774,8.0,52,0,57,0,0.25,0.22,76.5,Council Major
+79,22190,Alexandra Avenue between St Kilda Road and Linlithgow Avenue,321429.7661,5812102.1367,14573,39.8545,29.5135,34.413,0.2402,8.0,34,0,44,0,0.29,0.32,110.5,Arterial
+80,20208,Flinders Street between Spring Street and Exhibition Street,321634.0418,5812704.3479,10854,29.3717,17.9565,6.6427,0.0276,8.0,16,0,29,16,0.08,,84.0,Council Major
+81,21907,Simpson Street between Hotham Street and Gipps Street,322921.8486,5812933.253,5387,26.8053,26.4154,23.1854,0.9096,8.0,47,4,54,6,0.08,0.09,87.0,Council Major
+82,21859,Lansdowne Street between Wellington Parade and St Andrews Place,321981.9052,5812878.4612,14980,47.5567,44.8798,0.1535,5.3271,4.0,74,0,83,0,0.39,0.41,5.0,Arterial
+83,20150,Russell Street between Bourke Street and Little Bourke Street,321119.7494,5813068.3071,5141,31.9782,37.0161,17.4869,3.5596,6.0,70,46,79,60,0.05,,27.5,Council Major
+84,20210,Flinders Street between Exhibition Street and Russell Street,321420.1776,5812619.5473,10895,37.6411,18.7058,25.1492,2.3956,9.0,21,1,40,19,,,118.5,Council Major
+86,22641,Intersection of Olympic Boulevard and Batman Avenue,322079.9818,5811860.6086,1942,0.0,0.0,96.0865,0.8239,10.0,0,0,0,0,-0.03,-0.03,178.5,Citylink
+87,20154,Swanston Street between Flinders Street and Flinders Lane,321072.7003,5812550.1222,5155,39.0107,47.5655,5.8778,1.1057,5.0,88,32,91,51,,0.14,19.0,Council Major
+88,22074,Intersection of Southbank Boulevard and Kavanagh Street,320917.8903,5811856.9579,3255,43.5637,11.275,3.9939,0.0,8.0,64,38,99,87,0.15,0.16,62.5,Council Major
+89,21896,Hotham Street between Powlett Street and Clarendon Street,322569.496,5812909.6478,10938,16.3375,15.917,19.3088,2.2948,8.0,27,1,34,2,0.12,0.12,89.0,Council Major
+90,20129,Flinders Lane between Elizabeth Street and Queen Street,320729.0226,5812473.0795,3808,6.854,15.1786,0.3414,0.4202,7.0,24,11,46,38,,,61.0,Council Major
+91,20142,Exhibition Street between Bourke Street and Little Bourke Street,321335.5081,5813153.4724,5024,25.2389,27.1497,5.5732,2.5876,8.0,73,49,82,64,-0.02,-0.05,72.5,Council Major
+92,22800,Batman Avenue between Melbourne Park Tramway and Olympic Boulevard,321875.8822,5812176.4921,4518,16.7773,16.9987,13.9885,0.0,9.0,33,0,39,0,0.17,0.16,134.0,Citylink
+93,22564,Intersection of Southbank Boulevard and Riverside Quay,320720.2842,5812006.47,2149,5.2583,6.98,50.2094,1.6287,10.0,64,64,51,36,,,160.0,Council Major
+94,22072,Fawkner Street between Southbank Boulevard and Power Street,320797.2982,5811803.827,2748,19.214,9.8617,1.8559,0.0,8.0,69,65,59,54,0.04,0.0,101.0,Council Major
+95,22069,Fawkner Street between Southbank Boulevard and Fanning Street,320978.2663,5811934.3372,3429,4.4619,5.2493,21.4348,0.2333,8.0,87,87,16,16,-0.02,-0.03,107.0,Council Major
+96,20121,Flinders Lane between Spring Street and Exhibition Street,321593.6515,5812813.4131,4209,1.1879,4.8705,0.9979,0.8791,7.0,14,13,72,71,-0.06,,56.0,Council Major
+97,20146,Russell Street between Flinders Street and Flinders Lane,321288.6541,5812634.3938,5146,28.8185,23.6106,25.2429,3.6728,8.0,57,39,74,59,-0.06,,91.0,Council Major
+98,22800,Batman Avenue between Melbourne Park Tramway and Olympic Boulevard,322018.4445,5811951.8295,4076,35.5986,25.1472,10.5986,4.5388,7.0,45,0,51,0,0.16,0.12,38.0,Arterial
+99,22191,Swan Street Bridge between Batman Avenue and Alexandra Avenue,321981.0534,5811867.678,4014,0.0,0.0,82.9846,0.0,10.0,0,0,0,0,0.01,-0.0,181.0,Arterial
+100,20216,Flinders Street between Elizabeth Street and Queen Street,320771.499,5812364.7865,10882,16.0173,17.846,10.3106,0.0,7.0,28,2,43,17,0.05,0.04,40.5,Council Major
+101,20148,Russell Street between Collins Street and Little Collins Street,321204.3707,5812851.5625,5059,33.9593,43.645,17.454,0.0,8.0,83,54,89,74,,,101.0,Council Major
+102,22694,Intersection of Alexandra Avenue and Linlithgow Avenue,321694.4547,5812024.5302,3392,10.8785,4.4517,65.8903,0.0,10.0,10,0,24,0,0.18,0.22,167.0,Arterial
+104,20212,Flinders Street between Russell Street and Swanston Street,321203.1258,5812533.3917,10735,0.4658,3.6143,26.0456,0.0,8.0,9,0,19,10,-0.03,,112.0,Council Major
+105,20065,Bourke Street between Spring Street and Exhibition Street,321466.1051,5813137.419,10842,41.4684,44.632,20.891,0.5442,7.0,60,3,66,6,0.08,0.09,36.0,Council Major
+106,21966,Intersection of Wellington Parade and Lansdowne Street,321961.5634,5812726.9456,2075,8.5783,0.3373,70.4096,0.0,10.0,1,0,1,0,0.04,0.03,171.0,Arterial
+107,20162,Elizabeth Street between Flinders Street and Flinders Lane,320857.1569,5812465.5078,5194,0.0,0.0963,33.1151,0.8664,9.0,82,82,95,95,,,140.0,Council Major
+108,22642,Batman Avenue Bridge between Flinders Street and Batman Avenue,321562.117,5812582.9342,4844,0.0,0.2271,23.9472,0.0,8.0,0,0,0,0,-0.03,,87.0,Citylink2
+109,22691,Intersection of Alexandra Avenue and Swan Street Bridge,321883.6195,5811862.3789,4790,21.8789,13.9248,72.1294,0.0418,10.0,20,0,25,0,0.13,0.15,172.0,Arterial
+110,20165,Elizabeth Street between Little Collins Street and Bourke Street,320734.1067,5812781.0966,4931,9.4504,9.8763,16.5686,0.4664,9.0,59,51,70,65,,,118.5,Council Major
+111,20055,Little Bourke Street between Swanston Street and Elizabeth Street,320779.1168,5812991.6898,3814,9.5962,12.1395,15.3382,1.6518,8.0,22,12,40,34,-0.13,-0.14,108.0,Council Major
+112,21949,Simpson Street between Wellington Parade and George Street,322893.2752,5812682.9606,5497,24.7226,18.9922,21.7937,0.3275,8.0,34,8,41,11,0.06,0.05,104.5,Council Major
+113,22800,Batman Avenue between Melbourne Park Tramway and Olympic Boulevard,321961.6627,5811991.8463,11783,18.1787,10.4727,42.6886,2.546,9.0,25,0,31,0,0.16,0.15,153.0,Citylink2
+116,20095,Little Collins Street between Russell Street and Swanston Street,321075.1288,5812858.5768,4019,2.6375,2.3887,4.7027,4.5534,6.0,16,11,41,39,,,27.5,Council Major
+117,20160,Swanston Street between Lonsdale Street and Little Lonsdale Street,320820.1561,5813199.6664,5222,22.0414,39.9655,20.1647,0.0,8.0,90,67,96,90,0.1,0.06,104.5,Council Major
+118,21967,Wellington Parade between Lansdowne Street and Spring Street,321847.8574,5812740.427,10301,4.5238,3.4269,50.3543,1.1649,10.0,5,0,8,0,0.11,0.1,159.0,Council Major
+119,22065,Intersection of City Road and Southgate Avenue,320969.8067,5812008.57,3136,6.824,4.9426,0.3827,0.1913,8.0,27,23,21,7,0.07,-0.02,90.0,Arterial
+120,22493,Princes Bridge between Swanston Street and St Kilda Road,321172.5591,5812294.5107,5137,0.0,0.0,94.8413,0.0,10.0,0,0,0,0,-0.02,-0.03,173.0,Council Major
+121,22070,Kavanagh Street between Sturt Street and Southbank Boulevard,321049.7244,5811904.0162,6507,32.9645,24.8809,19.4252,2.8277,9.0,41,10,46,7,0.03,0.02,128.5,Council Major
+122,20138,Exhibition Street between Flinders Street and Flinders Lane,321504.2879,5812720.7959,5088,11.8121,16.647,33.9033,12.9914,9.0,86,75,88,81,,,143.0,Council Major
+124,20166,Elizabeth Street between Bourke Street and Little Bourke Street,320688.3426,5812898.6766,5175,15.401,18.8986,36.715,5.8357,9.0,61,47,76,64,,,133.0,Council Major
+125,20141,Exhibition Street between Little Collins Street and Bourke Street,321380.5208,5813036.4,5149,50.0874,19.3436,10.5069,0.0194,8.0,78,60,87,69,-0.04,-0.04,81.0,Council Major
+126,20155,Swanston Street between Flinders Lane and Collins Street,321033.8933,5812649.6619,5114,39.1279,44.5248,1.9945,0.2346,8.0,51,0,79,43,0.13,0.17,70.0,Council Major
+127,22640,Intersection of Punt Road and Olympic Boulevard,322963.2905,5811740.7902,3071,13.3833,7.294,82.6767,0.0,10.0,8,0,8,0,0.02,0.02,180.0,Arterial
+129,21989,Wellington Parade South between Charles Street and Agnes Street,322265.0946,5812606.5236,4106,36.7998,32.8787,22.4062,3.5071,7.0,62,0,82,0,0.19,0.21,33.0,Council Major
+130,20093,Little Collins Street between Exhibition Street and Russell Street,321293.568,5812944.4281,4187,7.2845,2.7944,0.4299,0.0717,8.0,8,8,62,62,,,65.5,Council Major
+131,20156,Swanston Street between Collins Street and Little Collins Street,320988.8743,5812766.6202,5139,29.9864,36.5052,4.7869,2.0627,8.0,77,38,90,59,0.09,,81.0,Council Major
+132,22059,Riverside Quay between Cook Street and Southgate Avenue,320868.9351,5812073.7588,4738,16.8214,27.5433,24.5884,0.0211,9.0,51,18,57,18,0.14,0.13,142.0,Council Major
+133,21884,Powlett Street between Gipps Street and Grey Street,322705.2951,5813081.3509,5386,22.5956,20.7204,18.7523,0.0557,8.0,30,0,37,2,0.14,0.14,74.5,Council Major
+134,20080,Bourke Street between Russell Street and Swanston Street,321035.9356,5812967.2919,10688,30.5015,46.7814,6.1284,0.262,7.0,59,4,69,10,0.1,,39.0,Council Major
+136,21932,Clarendon Street between George Street and Hotham Street,322446.7341,5812858.2082,5468,28.7857,19.1843,1.207,2.158,5.0,48,20,56,24,0.19,0.21,17.0,Council Major
+137,22815,Alexandra Avenue between Boathouse Drive and Swan Street Bridge,321810.8409,5811941.6312,1962,0.4077,3.262,59.3782,0.3058,10.0,8,0,10,0,0.11,0.12,163.0,Arterial
+138,20149,Russell Street between Little Collins Street and Bourke Street,321165.4014,5812950.8214,5162,28.3805,28.826,27.6443,1.1236,8.0,55,30,58,30,,,98.5,Council Major
+139,22799,Batman Avenue between Batman Avenue Bridge and Melbourne Park Tramway,321708.8703,5812467.9587,3522,0.0,0.0852,51.9875,0.0852,10.0,1,0,1,0,0.1,0.14,161.5,Citylink2
+140,22073,Southbank Boulevard between City Road and Kavanagh Street,320861.8331,5811875.6968,6617,50.3703,10.866,1.3299,0.0,6.0,51,35,83,76,0.05,0.03,21.0,Council Major
+141,22188,Boathouse Drive between St Kilda Road and Alexandra Avenue,321662.4351,5812145.722,9801,50.903,45.4954,26.8544,1.7345,8.0,43,0,49,0,0.3,0.31,81.0,Council Major
+142,21853,Intersection of Gisborne Street and Cathedral Place,321785.4483,5813259.5085,2751,12.9407,6.3977,15.9578,3.0171,8.0,6,0,9,0,0.13,0.11,64.0,Council Major
+143,22636,Wellington Parade South between Wellington Parade and Jolimont Terrace,322415.6727,5812616.6004,3426,6.7426,5.8085,2.7145,2.1891,7.0,13,0,18,0,0.11,0.14,31.0,Council Major
+144,20112,Collins Street between Swanston Street and Elizabeth Street,320903.4422,5812665.807,10619,36.5383,47.4056,24.5692,1.7422,8.0,55,5,69,16,0.11,,115.0,Council Major
+145,20151,Russell Street between Little Bourke Street and Lonsdale Street,321081.2017,5813167.6335,5161,44.3131,50.3585,6.3554,2.5189,7.0,82,53,84,61,0.08,0.03,33.0,Council Major
+146,21903,Cl1742 from Hotham Street,322778.3192,5812955.0966,1830,8.2514,5.4098,1.8033,14.8634,4.0,35,27,46,39,0.01,-0.01,4.0,Council Minor
+147,20123,Flinders Lane between Exhibition Street and Russell Street,321377.4935,5812727.8601,3932,0.8138,2.7976,5.646,0.0,7.0,9,6,49,46,-0.07,,45.5,Council Major
+148,21921,Simpson Street between George Street and Hotham Street,322906.8142,5812803.5567,5432,23.4168,16.6973,22.7172,0.0,8.0,26,3,32,5,0.07,0.07,76.5,Council Major
+149,21945,Wellington Parade between Simpson Street and Powlett Street,322770.9871,5812631.7928,10850,14.7189,13.6129,47.6313,0.2304,9.0,26,9,36,20,0.06,,154.0,Arterial
+150,21963,Wellington Parade between Clarendon Street and Jolimont Road,322273.4259,5812690.6958,14658,21.4763,18.993,40.7013,0.0136,9.0,28,0,42,3,0.17,0.17,144.5,Arterial
+151,20147,Russell Street between Flinders Lane and Collins Street,321249.5552,5812734.4027,5052,27.8306,17.3595,9.996,0.0,8.0,83,74,84,79,-0.08,-0.14,95.0,Council Major
+152,21857,Lansdowne Street between St Andrews Place and Cathedral Place,322013.6725,5813163.6248,5407,31.8661,41.1504,0.0925,2.4228,5.0,62,0,72,0,0.22,0.24,9.0,Arterial
+153,20159,Swanston Street between Little Bourke Street and Lonsdale Street,320865.6853,5813082.3577,5139,33.8393,51.4302,26.62,0.3697,8.0,87,39,93,54,0.14,0.15,87.0,Council Major
+155,22071,City Road between Southbank Boulevard and Power Street,320740.2055,5811842.2667,8122,21.2509,23.0362,19.6503,0.2462,9.0,79,70,71,51,0.02,0.03,140.0,Arterial
+156,22064,Intersection of City Road and Southbank Boulevard,320811.2242,5811910.0819,5921,12.9032,7.7858,0.304,0.0,8.0,47,36,29,18,-0.02,-0.05,101.0,Arterial
+157,22630,Wellington Parade South between Wellington Crescent and Flinders Street,321832.7543,5812664.9449,16412,50.0548,46.4904,19.0166,0.0427,8.0,43,0,49,0,0.24,0.25,71.0,Council Major
+158,21937,Clarendon Street between Wellington Parade and George Street,322433.1859,5812737.7996,5486,21.6734,17.0798,0.638,0.0,6.0,56,31,57,28,,,25.0,Council Major
+159,20202,Spring Street between Little Collins Street and Bourke Street,321597.1716,5813120.9946,5159,2.6362,8.3737,26.226,1.2599,9.0,11,1,15,5,0.07,0.06,146.0,Council Major
+160,21973,Jolimont Lane between Jolimont Street and Maxwell Lane,322152.1152,5812497.3506,2224,0.4496,0.7194,10.5665,1.6637,9.0,32,31,42,41,-0.13,-0.14,121.5,Council Minor
+161,21939,Wellington Parade between Powlett Street and Clarendon Street,322540.8439,5812658.9663,10873,15.2304,11.993,6.7415,2.6212,7.0,34,19,61,55,,,36.0,Arterial
+162,22084,Intersection of Sturt Street and Southbank Boulevard,321101.4385,5811819.6247,2850,2.0702,2.6667,20.8421,0.1053,9.0,4,0,8,0,-0.02,-0.01,147.0,Council Major
+163,20005,Lonsdale Street between Russell Street and Swanston Street,320950.9269,5813183.1606,10704,26.8031,30.7642,2.1861,0.3737,7.0,29,2,46,18,,,30.0,Council Major
+164,21851,Cathedral Place between Lansdowne Street and Gisborne Street,321905.3409,5813241.8437,10736,11.1494,13.6457,55.8588,5.6166,10.0,18,0,22,1,0.15,0.16,168.0,Council Major
+165,20049,Little Bourke Street between Spring Street and Exhibition Street,321419.6587,5813243.7828,3962,5.2246,9.0106,12.2413,0.0,8.0,19,7,27,14,-0.07,-0.08,68.0,Council Major
+166,20127,Flinders Lane between Swanston Street and Elizabeth Street,320944.0055,5812557.197,3950,0.0,3.4177,1.038,5.7975,6.0,16,16,39,38,-0.05,-0.05,20.0,Council Major
+167,22799,Batman Avenue between Batman Avenue Bridge and Melbourne Park Tramway,321747.9699,5812482.6429,1874,27.9082,54.3757,32.3372,0.0,8.0,63,0,66,0,0.12,0.14,85.0,Arterial
+168,22063,City Road between Southgate Avenue and Southbank Boulevard,320892.6221,5811962.4819,7723,20.057,19.1765,1.8128,0.4661,7.0,39,25,33,2,0.08,0.03,42.5,Arterial
+169,20053,Little Bourke Street between Russell Street and Swanston Street,320993.6461,5813075.1478,3682,0.0,0.0815,25.0679,3.5578,8.0,7,7,13,13,-0.16,-0.16,109.0,Council Major
+170,20139,Exhibition Street between Flinders Lane and Collins Street,321465.3836,5812820.194,5074,28.9121,26.5865,3.7052,0.0197,8.0,87,71,96,87,,,95.0,Council Major
+171,21938,Powlett Street between Wellington Parade and George Street,322663.3591,5812710.0819,5481,20.1241,20.2335,16.986,0.2737,8.0,36,12,45,17,0.08,0.12,78.0,Council Major
+172,21964,Wellington Parade between Jolimont Road and Lansdowne Street,322042.5523,5812717.4868,6650,15.4887,4.6165,61.7143,1.594,10.0,10,0,20,0,0.13,0.12,175.0,Arterial
+173,22622,Clarendon Street between Gipps Street and Grey Street,322474.9414,5813107.8564,5452,19.2406,13.9949,0.4035,0.9538,6.0,88,83,91,83,,,22.5,Council Major
+174,20200,Spring Street between Collins Street and Little Collins Street,321635.5695,5813021.642,5113,4.9677,4.0681,6.904,0.0196,8.0,7,0,8,0,0.04,0.03,113.5,Council Major
+175,22088,Intersection of St Kilda Road and Southbank Boulevard,321346.0293,5811847.8559,3243,8.4181,6.2905,49.7687,0.0308,9.0,11,0,15,0,0.15,0.14,158.0,Arterial
+176,21890,Gipps Street between Powlett Street and Clarendon Street,322583.6645,5813034.5685,7233,17.2819,27.6925,12.5674,1.5208,7.0,42,5,56,21,,,58.5,Council Major
+177,22774,Olympic Boulevard between Punt Road and Batman Avenue,322508.4328,5811805.038,46654,10.2263,10.0935,68.9051,1.0267,10.0,19,0,23,1,0.07,0.06,174.0,Arterial
+178,21931,George Street between Powlett Street and Clarendon Street,322554.8409,5812784.4128,7240,32.0304,36.2293,16.9199,0.4558,6.0,51,3,59,7,0.08,0.08,29.0,Council Major
+180,22195,Swanston Street between Princes Bridge and Flinders Street,321128.3395,5812407.6775,7953,0.0,0.0,88.344,0.0,10.0,4,4,6,6,-0.08,-0.1,178.5,Council Major
+181,22086,Sturt Street between Kavanagh Street and Southbank Boulevard,321115.4619,5811878.6384,3684,49.9186,55.076,24.8643,0.0271,8.0,57,0,65,0,0.04,0.03,116.0,Council Major
+182,21882,Simpson Street between Gipps Street and Grey Street,322935.6706,5813053.762,5457,41.1398,33.9381,19.8461,0.0,7.0,49,0,57,0,0.22,0.2,48.5,Council Major
+183,22631,Wellington Parade South between Agnes Street and Jolimont Road,322165.8873,5812617.9136,3583,56.0424,46.9439,9.3776,0.2791,5.0,58,0,77,0,0.19,,14.5,Council Major
+184,21852,Parliament Place between St Andrews Place and Gisborne Street,321789.1807,5813189.7536,3179,45.9893,32.4945,32.9663,0.0944,9.0,55,8,62,14,0.18,0.23,127.0,Council Major
+185,21972,Jolimont Road between Brunton Avenue and Wellington Parade South,322096.487,5812511.8764,10224,15.9135,23.2003,31.4554,0.4304,9.0,52,14,61,20,0.1,0.14,144.5,Arterial
+186,22634,Wellington Parade South between Jolimont Terrace and Charles Street,322349.2709,5812596.8634,2264,49.3375,44.1254,22.0848,0.0,7.0,65,0,80,0,0.17,0.21,50.0,Council Major
+187,21971,Wellington Crescent from Wellington Parade South,322018.4708,5812542.4138,5264,33.2067,54.5213,8.2827,17.7052,5.0,60,12,69,19,0.31,0.3,10.0,Council Major
+188,22884,Princes Walk from Swanston Street,321260.688,5812358.105,1882,28.4803,24.1764,35.2285,0.797,9.0,43,0,42,0,0.19,,138.0,Lease/Reserve
+189,22810,Southbank Promenade between Southgate Avenue and Southbank Boulevard,320778.6912,5812142.1643,4452,18.0144,16.7116,55.4358,6.1545,10.0,19,0,24,0,0.16,0.14,166.0,Lease/Reserve
+190,20078,Bourke Street between Exhibition Street and Russell Street,321250.37,5813052.1747,10810,18.9917,22.0352,10.9991,1.2858,7.0,40,4,47,7,0.04,0.02,48.5,Council Major
+191,20167,Elizabeth Street between Little Bourke Street and Lonsdale Street,320649.7373,5812998.0842,5058,24.1993,29.2803,8.4223,1.3839,8.0,77,57,79,63,-0.04,,62.5,Council Major
+192,21860,Clarendon Street between Grey Street and Albert Street,322489.5194,5813239.3475,5464,22.2182,20.6259,1.6105,3.9531,6.0,57,33,66,44,0.15,0.19,22.5,Council Major
+193,20164,Elizabeth Street between Collins Street and Little Collins Street,320772.6803,5812681.349,5142,6.4761,9.9767,30.105,0.0,9.0,59,51,73,68,,,140.0,Council Major
+194,22621,MacArthur Street between Spring Street and St Andrews Place,321686.0617,5813052.687,4422,0.9724,1.6282,12.483,1.5604,9.0,21,20,29,29,0.13,0.07,123.0,Council Major

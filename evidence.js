@@ -1,5 +1,5 @@
 'use strict';
-const $=s=>document.getElementById(s), canvases=[...document.querySelectorAll('canvas')];
+window.Lens=(()=>{
 const radar=['#132c42','#235172','#338a92','#92c5a2','#f8dd88','#f79856'];
 const thermal=['#324679','#51aaba','#cee5b9','#ffe194','#e96334','#8d2040'];
 const green=['#a26440','#e6ce93','#f1f0ce','#93c58e','#3a887b','#104d48'];
@@ -27,95 +27,132 @@ function read(str){
  }
  return map;
 }
-const data={central:read(window.centralGrid),west:read(window.westGrid)};
-const start={central:[95,23],west:[0,6]}, places={central:[['CBD',126,51],['Botanic Gardens',142,70],['Docklands',108,52]],west:[['Tottenham',31,37],['West Footscray',56,34],['Yarraville',61,59]]};
-let area='central',layer='vv',id=null;
-const fmt=(n,u)=>n===null?'No data':(Math.abs(n)<.00001?0:n).toFixed(u==='%'||layer==='hot'?0:u===''?2:1)+(u==='%'?u:u?' '+u:'');
 function colour(v){
  const [,r,a,b]=metrics[layer],f=Math.max(0,Math.min(1,(v-a)/(b-a)))*(r.length-1),k=Math.min(Math.floor(f),r.length-2);
  const rgb=n=>r[n].slice(1).match(/../g).map(i=>parseInt(i,16));
  const x=rgb(k),y=rgb(k+1);
  return 'rgb('+x.map((a,i)=>Math.round(a+(y[i]-a)*(f-k))).join(',')+')';
 }
-function paint(c,j){
- const ctx=c.getContext('2d'),[x,y]=start[area];
- ctx.fillStyle='#dbe4e2';ctx.fillRect(0,0,912,888);
- const stamp=document.createElement('canvas');stamp.width=stamp.height=12;
- const h=stamp.getContext('2d');h.fillStyle='#f2f1e9';h.fillRect(0,0,12,12);h.strokeStyle='#81959a';h.lineWidth=2;h.beginPath();h.moveTo(0,12);h.lineTo(12,0);h.stroke();
- const pattern=ctx.createPattern(stamp,'repeat');
- for(const [key,r] of data[area]){
-  const v=r[layer][j];ctx.fillStyle=v===null?pattern:colour(v);
-  ctx.fillRect((key%170-x)*12,(Math.floor(key/170)-y)*12,12,12);
- }
- ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='600 28px Arial';ctx.lineWidth=7;ctx.lineJoin='round';
- for(const [label,u,v] of places[area]){
-  const X=(u-x)*12,Y=(v-y)*12;ctx.strokeStyle='#112933d9';ctx.fillStyle='white';ctx.strokeText(label,X,Y);ctx.fillText(label,X,Y);
- }
- ctx.fillStyle='#142d39df';ctx.fillRect(16,820,265,54);ctx.fillStyle='white';ctx.fillRect(34,846,120,5);ctx.fillRect(34,837,3,14);ctx.fillRect(151,837,3,14);ctx.fillText('1 km',213,849);ctx.fillStyle='#142d39df';ctx.fillRect(794,820,96,54);ctx.fillStyle='white';ctx.fillText('N ↑',842,847);
- if(id!==null){
-  const X=(id%170-x)*12+6,Y=(Math.floor(id/170)-y)*12+6;
-  ctx.beginPath();ctx.arc(X,Y,20,0,2*Math.PI);ctx.strokeStyle='#132836';ctx.lineWidth=11;ctx.stroke();ctx.strokeStyle='white';ctx.lineWidth=5;ctx.stroke();
- }
+
+let cells;
+metrics.repeat=[['Four summers','2022–26','Landsat 9'],['#e3eee9','#f9d991','#e37836','#ad3424','#681634'],0,100,'%','Hot-date frequency','The percentage of observed dates in the warmest 10% of the two areas combined. At least six valid dates out of eight are required.'];
+const corners=StudyAreas[2].map(p=>project(...p));
+const A=new Float64Array(171*101),B=new Float64Array(A.length);
+function prepare(){
+ if(cells)return;
+ cells=new Map([...read(window.centralGrid),...read(window.westGrid)]);
+ for(let j=0;j<=100;j++)for(let i=0;i<=170;i++){
+ const u=i/170,v=j/100;
+ for(const [k,d] of [A,B].entries())d[j*171+i]=corners[0][k]*(1-u)*(1-v)+corners[1][k]*u*(1-v)+corners[2][k]*(1-u)*v+corners[3][k]*u*v
 }
-function median(a){
- if(!a.length)return null;
- a.sort((a,b)=>a-b);return (a[Math.floor((a.length-1)/2)]+a[Math.floor(a.length/2)])/2;
+for(const [id,r] of cells){
+ r.ix=(id%170)+171*Math.floor(id/170);
+ r.xy=[(A[r.ix]+A[r.ix+172])/2,(B[r.ix]+B[r.ix+172])/2];
+ const freq=r.hot[0]?r.hot[1]*100/r.hot[0]:null;r.repeat=[freq,freq];
+}
+}
+let active=false,layer='vv',id=null,where='both',paired=true,sw=50;
+const areaNames={both:'Both windows',central:'Central Melbourne',west:'Inner west'};
+const fmtv=(v,u)=>v===null?'No data':v.toFixed(u==='%'||layer==='hot'?0:u==='dB'?1:2)+(u==='%'?'%':u?' '+u:'');
+function updateDivider(){
+ const t=metrics[layer][0],left=element('swipe-left-label'),right=element('swipe-right-label');
+ left.textContent=paired?t[0]:'8 Landsat dates · 2022–26';right.textContent=t[1];
+ right.hidden=!paired;left.parentElement.classList.toggle('single',!paired);
+ element('swipe').setAttribute('aria-valuetext',t[0]+' on the left '+Math.round(state.swipe)+'%, '+t[1]+' on the right');
+}
+function fit(area){
+ where=areaNames[area]?area:area==='centre'?'central':'both';
+ const [i,j,ww,hh]=where==='west'?[38,43,78,70]:where==='central'?[133,60,74,75]:[85,53,174,94];
+ state.x=A[j*171+i];state.y=B[j*171+i];state.custom=true;
+ state.scale=Math.min(state.w/ww,(state.h-68)/hh)*.00705;
+ state.floor=Math.min(state.scale,.009);
+ update();render()
+}
+function select(k,area,chosen=null){
+ prepare();active=true;layer=Object.hasOwn(metrics,k)?k:'vv';paired=layer!=='repeat';id=cells.has(chosen)?chosen:null;
+ for(const r of cells.values())r.paint=r[layer].map(v=>v==null?hatch:colour(v));
+ if(area!=='preserve')state.swipe=50;updateSwipe(state.swipe);
+ element('handle').hidden=!paired;
+ element('swipe').setAttribute('aria-label','Share of the map showing '+metrics[layer][0][0]);
+ element('show-jan').setAttribute('aria-label','Show '+metrics[layer][0][0]+' only');
+ element('show-feb').setAttribute('aria-label','Show '+metrics[layer][0][1]+' only');element('compare-controls').hidden=!paired;
+ element('routes').hidden=true;element('subtitle').textContent=metrics[layer][5];
+ const [t,p,l,h,u]=metrics[layer];
+ element('legend').innerHTML=`<div class="legend-scale" style="background:linear-gradient(to right,${p.join(',')})"></div><div class="ends"><span>≤ ${l}${u}</span><span class="nodata">No data</span><span>≥ ${h}${u}</span></div>`;
+ if(area==='preserve'){update();render()}else fit(area);
+}
+function label(x,y,t,col){
+ if(x<-10||y<-10||x>state.w+10||y>state.h+10)return;
+ const small=state.w<620;
+ ctx.save();ctx.font='bold '+(small?11:13)+'px Arial';const w=ctx.measureText(t).width+14;
+ const l=Math.max(3,Math.min(state.w-w-(small?54:3),x-w/2)),top=y>96?y-47:y+21;
+ ctx.strokeStyle='#143735';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(l+w/2,top+12);ctx.stroke();
+ ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(l,top,w,24,4);ctx.fill();
+ ctx.fillStyle='white';ctx.textAlign='center';ctx.fillText(t,l+w/2,top+16);
+ ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=2;ctx.stroke();ctx.restore()
 }
 function render(){
- const [times,pal,a,b,u,title,note]=metrics[layer],d=data[area],sel=d.get(id);
- $('layer').value=layer;
- for(const i of ['central','west'])$(i).setAttribute('aria-pressed',String(i===area));
- const rows=[...d.values()].map(r=>r[layer]),vals=[0,1].map(i=>rows.map(r=>r[i]).filter(n=>n!==null));
- $('lo').textContent=a+(u?' '+u:'');$('hi').textContent=b+(u?' '+u:'');
- document.querySelector('#legend i').style.background='linear-gradient(to right,'+pal.join(',')+')';
- $('note').textContent=note;$('metric').textContent=title;
- $('where').textContent=sel?'Selected 100 m cell':'Area medians';
- $('reset').hidden=!sel;
- $('step').hidden=!sel;
- $('values').innerHTML=canvases.map((c,i)=>{
-  $(i?'f':'j').innerHTML=times[i]+'<span>'+times[2]+'</span>';
-  c.setAttribute('aria-label',title+' · '+times[i]+'. Select a cell with the arrow keys.');
-  paint(c,i);
-  return '<div class="reading"><span>'+times[i]+'</span><b>'+fmt(sel?sel[layer][i]:median(vals[i]),u)+'</b></div>';
- }).join('');
- const dif=rows.filter(v=>!v.includes(null)).map(v=>v[1]-v[0]);
- const delta=sel?(sel[layer].includes(null)?null:sel[layer][1]-sel[layer][0]):median(dif);
- $('delta').textContent=['change','hot','support','city'].includes(layer)||delta===null?'':(sel?'Change':'Median cell change')+'  '+(delta>0?'+':'')+fmt(delta,u);
- $('selected').innerHTML=sel?('MGA 55 · '+(308050+100*(id%170))+' E<br>'+(5817950-100*Math.floor(id/170))+' N<br>Paired coverage · '+fmt(sel.support[1],'%')+'<br>Surface °C · Jan / Feb<br><strong>'+sel.lst.map(v=>fmt(v,'°C')).join(' / ')+'</strong>'):(vals[0].length===vals[1].length?vals[0].length.toLocaleString('en-AU')+' cells on each map':vals[0].length+' and '+vals[1].length+' cells')+'<br>100 m squares · '+(area==='central'?'CBD and Botanic Gardens':'West Footscray and Tottenham');
- const hash='area='+area+'&layer='+layer+(sel?'&cell='+id:'');
- try{history.replaceState(null,'','#'+hash)}catch(e){location.hash=hash}
+ if(!active)return;
+ const w=state.w,h=state.h,scale=state.scale,split=state.swipe*w/100;
+ ctx.fillStyle='#dfe7e4';ctx.fillRect(0,0,w,h);
+ const bg=image('satellite','jpg');
+ if(bg&&element('satellite').checked){
+  const [a,b,c,d]=data.extent,[x,y]=screen(a,d);
+  ctx.globalAlpha=.32;ctx.drawImage(bg,x,y,(c-a)*scale,(d-b)*scale);ctx.globalAlpha=1
+ }
+ const x0=w/2-state.x*scale,y0=h/2+state.y*scale;
+ ctx.globalAlpha=Number(element('opacity').value)/100;
+ for(let side=0;side<(paired?2:1);side++){
+  ctx.save();
+  if(paired){ctx.beginPath();ctx.rect(side?split:0,0,side?w-split:split,h);ctx.clip()}
+  for(const r of cells.values()){
+   const i=r.ix,x=A[i]*scale+x0,y=y0-B[i]*scale;
+   if(x>w+5||x<-135*scale||y>h+5||y<-135*scale)continue;
+   ctx.fillStyle=r.paint[side];ctx.beginPath();ctx.moveTo(x-.46,y-.46);
+   ctx.lineTo(A[i+1]*scale+x0+.46,y0-B[i+1]*scale-.46);ctx.lineTo(A[i+172]*scale+x0+.46,y0-B[i+172]*scale+.46);
+   ctx.lineTo(A[i+171]*scale+x0-.46,y0-B[i+171]*scale+.46);ctx.fill()
+  }
+  ctx.restore()
+ }
+ ctx.globalAlpha=1;
+ if(element('places').checked){
+  for(const [i,t,c] of [[1931,'A  Maribyrnong','#aa3a22'],[11363,'B  Botanic Gardens','#106157']]){
+   const [x,y]=screen(...cells.get(i).xy);label(x,y,t,c)
+  }
+ }
+ if(id!==null){
+  const [x,y]=screen(...cells.get(id).xy),r=Math.max(8,scale*74);
+  ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.lineWidth=5;ctx.strokeStyle='white';ctx.stroke();ctx.lineWidth=2;ctx.strokeStyle='#0c3034';ctx.stroke()
+ }
+ const len=[10000,5000,2000,1000,500,200,100,50,20].find(z=>z*scale/.79<95)||10;
+ element('scale').innerHTML=`${len>=1000?len/1000+' km':len+' m'}<span style="width:${len*scale/.79}px"></span>`
 }
-function restore(){
- const p=new URLSearchParams(location.hash.slice(1));
- area=p.get('area')==='west'?'west':'central';layer=Object.hasOwn(metrics,p.get('layer'))?p.get('layer'):'vv';
- id=data[area].has(Number(p.get('cell')))?Number(p.get('cell')):null;render();
+function pick(x,y){
+ let d=Infinity,key=null;
+ for(const [k,r] of cells){const z=(r.xy[0]-x)**2+(r.xy[1]-y)**2;if(z<d){key=k;d=z}}
+ id=d<8400?key:null;update();render()
+ if(id===null)Journey.toast('Outside the two study windows')
 }
-canvases.forEach(c=>{
- c.onclick=e=>{
-  const r=c.getBoundingClientRect(),[x,y]=start[area],i=x+Math.floor((e.clientX-r.left)*76/r.width),j=y+Math.floor((e.clientY-r.top)*74/r.height);
-  if(data[area].has(j*170+i)){id=j*170+i;render()}
- };
- c.onkeydown=e=>{
-  const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-170,ArrowDown:170}[e.key];
-  if(e.key==='Escape'){id=null;render();return}
-  if(!step&&e.key!=='Enter')return;e.preventDefault();
-  const [x,y]=start[area],n=id===null?(y+37)*170+x+38:id+(step||0);
-  if(data[area].has(n)){id=n;render()}
- };
-});
-for(const k of ['central','west'])$(k).onclick=()=>{area=k;id=null;render()};
-$('layer').onchange=e=>{layer=e.target.value;render()};
-$('reset').onclick=()=>{id=null;render();canvases[0].focus({preventScroll:true})};
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy link',1800)}catch(e){prompt('Copy this link',location.href)}};
-try{const h=sessionStorage.getItem('atlasView');if(h&&/^#[^<>]*$/.test(h))$('back').href='index.html'+h}catch(e){}
-addEventListener('hashchange',()=>{if(location.hash.startsWith('#area='))restore()});
-const initialSection=location.hash; restore(); if(["#lidar","#validation","#sources"].includes(initialSection))document.querySelector(initialSection).scrollIntoView();
-document.querySelectorAll('#step button').forEach((el,k)=>el.onclick=()=>{
- const next=id+[-1,-170,170,1][k];
- if(data[area].has(next)){id=next;render()}
-});
-document.querySelectorAll('nav a').forEach(el=>el.addEventListener('click',event=>{
- event.preventDefault();
- const dest=document.querySelector(el.hash);
- dest.tabIndex=-1;dest.focus({preventScroll:true});dest.scrollIntoView();
-}));
+function update(){
+ const el=element('inspector'),t=metrics[layer],r=cells.get(id);
+ el.hidden=false;
+ const count=where==='both'?10055:where==='west'?4980:5075;
+ const rows=[...cells.values()].filter(r=>where==='both'||(where==='west'?r.id%170<90:r.id%170>90));
+ const cols=[0,1].map(j=>rows.map(v=>v[layer][j]).filter(a=>a!==null).sort((a,b)=>a-b));
+ const median=a=>!a.length?null:(a[Math.floor((a.length-1)/2)]+a[Math.floor(a.length/2)])/2;
+ const values=r?r[layer]:cols.map(median);
+ el.innerHTML=`<div class="over">${r?'Cell '+id+' · 100 m':areaNames[where]+' · medians'}</div><div class="two"><div>${t[0][0]}<b>${fmtv(values[0],t[4])}</b></div>${paired?'<'+'div>'+t[0][1]+'<b>'+fmtv(values[1],t[4])+'</b></div>':''}</div>`+
+ (r?`<p>Paired coverage ${fmtv(r.support[1],'%')} · LST ${r.lst.map(v=>fmtv(v,'°C')).join(' / ')}<br>${r.hot[0]?r.hot[1]+' hot dates out of '+r.hot[0]:'Fewer than six observed dates'}</p><div class="nudge"><button data-m="-1" aria-label="West">←</button><button data-m="-170" aria-label="North">↑</button><button data-m="170" aria-label="South">↓</button><button data-m="1" aria-label="East">→</button><button data-m="0">Reset</button></div>`:`<p>${cols[0].length.toLocaleString('en-AU')}${cols[0].length!==cols[1].length?' / '+cols[1].length.toLocaleString('en-AU'):''} valid of ${count.toLocaleString('en-AU')} cells. Select a square to inspect it.</p>`);
+ for(const b of el.querySelectorAll('button'))b.onclick=()=>{const j=+b.dataset.m;if(!j)id=null;else if(cells.has(id+j))id+=j;update();render()};
+ element('takeaway').textContent=t[6];
+ for(const b of document.querySelectorAll('[data-cell]'))b.setAttribute('aria-pressed',String(+b.dataset.cell===id));
+ for(const b of document.querySelectorAll('[data-area]'))b.setAttribute('aria-pressed',String(b.dataset.area===where));
+ if(r&&window.Journey)Journey.toast('Cell '+id+'  ·  '+values.slice(0,paired?2:1).map(v=>fmtv(v,t[4])).join(' / '))
+}
+function focus(i){
+ const p=cells.get(i);if(!p)return;
+ id=i;where=i===1931?'west':'central';state.x=p.xy[0];state.y=p.xy[1];state.scale=Math.min(state.w,state.h)/4900;
+ update();render()
+}
+return {select,fit,pick,render,focus,updateDivider,metrics,get cells(){prepare();return cells},get paired(){return paired},get active(){return active},off(){active=false;element('swipe').setAttribute('aria-label','Share showing 4 January');element('show-jan').setAttribute('aria-label','Show 4 January only');element('show-feb').setAttribute('aria-label','Show 21 February only')},get layer(){return layer},get area(){return where},get id(){return id}}
+})();
